@@ -9,27 +9,30 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using Time = Clock::time_point;
 
-void log(const ConnectionOptions& options, const std::string& text) {
-    if (options.log) *options.log << text << '\n';
+// 本模块的日志入口：有 Logger 指针就转调 Logger::log，否则不输出。
+// 默认 Info；重传可传 Warning；Logger 的创建和销毁由 run 负责。
+void log(const ConnectionOptions& options, const std::string& text, LogLevel level = LogLevel::Info) {
+    if (options.logger) options.logger->log(level, text);
 }
 
+// 统一执行状态转换：先打印旧状态 → 新状态，再修改 c.state。
+// connection_state_name 把枚举变成可读文字，方便把日志与握手/挥手流程对应。
 void state(Connection& c, ConnectionState next, const ConnectionOptions& options) {
     log(options, std::string("[STATE] ") + connection_state_name(c.state) + " -> " +
         connection_state_name(next) + " session=" + std::to_string(c.session_id));
     c.state = next;
 }
 
-void validate_options(const ConnectionOptions& options) {
-    if (options.rto_ms == 0 || options.rto_ms > 3600000 || options.max_retries > 10000 ||
-        options.idle_timeout_ms < options.rto_ms || options.idle_timeout_ms > 86400000)
-        throw ConnectionError("invalid connection timeout/retry options");
-}
 
+// 把绝对截止时刻换算成 udp_receive 需要的相对毫秒数。
+// 负数截为 0，过大值限制到 int 上限；到期后进行立即轮询，不重新等待完整 RTO。
 int remaining_ms(Time deadline) {
     const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now()).count();
     return static_cast<int>(std::min<std::int64_t>(std::max<std::int64_t>(remaining, 0), 2147483647));
 }
 
+
+//把类型、会话、窗口等填入 Packet，再把文件元信息编码到载荷中
 Packet control(const Connection& c, std::uint8_t flags, std::uint32_t ack = 0) {
     Packet packet;
     packet.header.flags = flags;
@@ -41,17 +44,25 @@ Packet control(const Connection& c, std::uint8_t flags, std::uint32_t ack = 0) {
     return packet;
 }
 
+// 控制报文发送辅助函数：encode_packet 编码/加校验和 → udp_send 发往 Router。
+// 发送成功后累计控制报文次数；retry 为 true 时累计控制重传并输出 Warning。
 void send(UdpSocket socket, const UdpEndpoint& router, Connection& c,
           const ConnectionOptions& options, const Packet& packet, bool retry = false) {
     udp_send(socket, router, encode_packet(packet));
     ++c.control_sent;
     if (retry) ++c.retransmissions;
-    log(options, std::string(retry ? "[RETRANS] " : "[SEND] ") + packet_summary(packet));
+    log(options, std::string(retry ? "[RETRANS] " : "[SEND] ") + packet_summary(packet),
+        retry ? LogLevel::Warning : LogLevel::Info);
 }
 
-// Preserve the caller's deadline even when many malformed or foreign packets arrive.
+// 接收第一层：udp_receive 等待报文，检查实际来源必须是配置的 Router。
+// 调用 decode_packet 做长度/校验和/字段检查；ProtocolError 只记录并丢弃。
+// 成功返回 optional<Packet>，超时返回 nullopt；不在此绑定某个 session。
+// 始终使用原 deadline，不能因坏包或无关包到来而重新延长等待。
 std::optional<Packet> receive_raw(UdpSocket socket, const UdpEndpoint& router,
                                   const ConnectionOptions& options, Time deadline) {
+    // first 保证即使截止时间已到，也至少进行一次非阻塞接收尝试。
+    // 之后的无关包处理只在原截止时间内循环，避免无关输入拖延超时。
     bool first = true;
     while (first || Clock::now() < deadline) {
         first = false;
@@ -67,7 +78,10 @@ std::optional<Packet> receive_raw(UdpSocket socket, const UdpEndpoint& router,
         }
         try {
             auto packet = decode_packet(result.data);
-            log(options, "[RECV] " + packet_summary(packet));
+            log(options, "[RECV] " + packet_summary(packet),
+                (packet.header.flags == kFlagData ||
+                 (packet.header.flags == kFlagAck && packet.header.ack != kCloseAck))
+                    ? LogLevel::Debug : LogLevel::Info);
             return packet;
         } catch (const ProtocolError& error) {
             log(options, std::string("[DROP] ") + error.what());
@@ -76,20 +90,28 @@ std::optional<Packet> receive_raw(UdpSocket socket, const UdpEndpoint& router,
     return std::nullopt;
 }
 
+// 把当前元信息重新编码，与收到的握手载荷逐字节比较。
+// 保证重复握手没有改变文件长度或块大小；会话和窗口另由 matching 检查。
 bool same_metadata(const Packet& packet, const Connection& c) {
     return packet.payload == encode_file_metadata(c.metadata);
 }
 
+// 设置 Failed 并抛 ConnectionError；noreturn 表示不会正常返回。
+// 此函数本身不发送 RST、不关闭 Socket，异常由外层接口或 run 继续处理。
 [[noreturn]] void failed(Connection& c, const ConnectionOptions& options, const std::string& reason) {
     state(c, ConnectionState::Failed, options);
     throw ConnectionError(reason);
 }
 
+
 struct RetryTimer {
     Time next;
     std::uint32_t retries = 0;
+    // 构造时将下一次重传设为当前时间+RTO；explicit 避免把 options 隐式转成定时器。
     explicit RetryTimer(const ConnectionOptions& o)
         : next(Clock::now() + std::chrono::milliseconds(o.rto_ms)) {}
+   
+    // 检查重传次数上限 → 累计一次重传 → 调 send 发控制报文 → 更新 next。
     void resend(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                 const ConnectionOptions& o, const Packet& packet) {
         if (retries >= o.max_retries) failed(c, o, "control packet retry limit exceeded");
@@ -99,8 +121,11 @@ struct RetryTimer {
     }
 };
 
+// 接收第二层：在 receive_raw 基础上匹配当前 session 和固定 window。
 std::optional<Packet> matching(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                                const ConnectionOptions& o, Time deadline) {
+    // first 保证即使截止时间已到，也至少进行一次非阻塞接收尝试。
+    // 之后的无关包处理只在原截止时间内循环，避免无关输入拖延超时。
     bool first = true;
     while (first || Clock::now() < deadline) {
         first = false;
@@ -120,12 +145,15 @@ std::optional<Packet> matching(UdpSocket socket, const UdpEndpoint& router, Conn
     return std::nullopt;
 }
 
+// 检查连接状态和本端角色；sender=true 表示要求发送端，false 表示要求接收端。
+// 关闭流程不能对一个未建立或角色不对的连接直接执行。
 void require_established(const Connection& c, bool sender) {
     if (c.state != ConnectionState::Established || c.sender != sender)
         throw ConnectionError("operation requires an established connection with the correct role");
 }
 } // namespace
 
+// 把枚举状态转换为日志字符串，不改变连接；noexcept 表示不抛异常。
 const char* connection_state_name(ConnectionState s) noexcept {
     switch (s) {
     case ConnectionState::Closed: return "CLOSED";
@@ -143,22 +171,26 @@ const char* connection_state_name(ConnectionState s) noexcept {
     return "UNKNOWN";
 }
 
+
 Connection connect_sender(UdpSocket socket, const UdpEndpoint& router, std::uint16_t window,
                           const FileMetadata& metadata, const ConnectionOptions& o) {
-    validate_options(o);
     Connection c;
     c.sender = true;
     c.window = window;
     c.metadata = metadata;
+    // 生成会话 ID
     std::random_device random;
     do { c.session_id = static_cast<std::uint32_t>(random()); } while (c.session_id == 0);
+
     const auto syn = control(c, kFlagSyn);
+    //把状态改为 SYN_SENT
     state(c, ConnectionState::SynSent, o);
     send(socket, router, c, o, syn);
     RetryTimer timer(o);
     const auto idle = Clock::now() + std::chrono::milliseconds(o.idle_timeout_ms);
     for (;;) {
         if (Clock::now() >= idle) failed(c, o, "handshake made no progress before idle timeout");
+        //从当前 Socket 等待一份符合本次连接条件的报文，保存到 packet 中
         auto packet = matching(socket, router, c, o, std::min(timer.next, idle));
         if (packet && packet->header.flags == (kFlagSyn | kFlagAck)) {
             if (!same_metadata(*packet, c)) {
@@ -166,6 +198,7 @@ Connection connect_sender(UdpSocket socket, const UdpEndpoint& router, std::uint
                 throw ConnectionError("peer changed file parameters");
             }
             send(socket, router, c, o, control(c, kFlagAck));
+            //把发送端状态改为 Established，返回连接对象
             state(c, ConnectionState::Established, o);
             return c;
         }
@@ -173,13 +206,10 @@ Connection connect_sender(UdpSocket socket, const UdpEndpoint& router, std::uint
     }
 }
 
+
 Connection accept_receiver(UdpSocket socket, const UdpEndpoint& router,
                            std::uint16_t expected_window, std::uint16_t expected_payload,
                            const ConnectionOptions& o) {
-    validate_options(o);
-    if (expected_window == 0 || expected_window > kMaxWindow ||
-        expected_payload == 0 || expected_payload > kMaxPayloadBytes)
-        throw ConnectionError("invalid receiver window/payload settings");
     Connection c;
     state(c, ConnectionState::Listen, o);
     const auto listen_deadline = Clock::now() + std::chrono::milliseconds(o.idle_timeout_ms);
@@ -190,6 +220,7 @@ Connection accept_receiver(UdpSocket socket, const UdpEndpoint& router,
         c.session_id = packet->header.session_id;
         c.window = packet->header.window;
         c.metadata = decode_file_metadata(packet->payload);
+        // 两端配置必须完全一致
         if (c.window != expected_window || c.metadata.payload_bytes != expected_payload) {
             abort_connection(socket, router, c, o, "sender/receiver window or payload mismatch");
             throw ConnectionError("sender/receiver window or payload mismatch");
@@ -206,6 +237,7 @@ Connection accept_receiver(UdpSocket socket, const UdpEndpoint& router,
         auto packet = matching(socket, router, c, o, std::min(timer.next, idle));
         if (packet) {
             const auto flags = packet->header.flags;
+            // 第三次握手 ACK 的确认号为 0
             if (flags == kFlagAck && packet->header.ack == 0) {
                 state(c, ConnectionState::Established, o);
                 return c;
@@ -214,6 +246,7 @@ Connection accept_receiver(UdpSocket socket, const UdpEndpoint& router,
                 if (flags == kFlagData && (c.metadata.file_bytes == 0 ||
                     packet->header.seq >= file_packet_count(c.metadata) ||
                     packet->payload.size() > c.metadata.payload_bytes)) continue;
+                // 保存已取出的首包，交给数据/关闭阶段继续处理，避免握手阶段把有效包吞掉。
                 c.pending_packet = *packet;
                 log(o, "[IMPLICIT_HANDSHAKE] preserve first DATA/empty-file FIN");
                 state(c, ConnectionState::Established, o);
@@ -230,6 +263,7 @@ Connection accept_receiver(UdpSocket socket, const UdpEndpoint& router,
         if (Clock::now() >= timer.next) timer.resend(socket, router, c, o, syn_ack);
     }
 }
+
 
 std::optional<Packet> receive_connection_packet(UdpSocket socket, const UdpEndpoint& router,
     Connection& c, const ConnectionOptions& o, int timeout_ms) {
@@ -257,18 +291,20 @@ std::optional<Packet> receive_connection_packet(UdpSocket socket, const UdpEndpo
     }
 }
 
+// 异常终止入口：设置 Failed，记录原因，尽力发送 RST 通知对端。
+// RST 发送失败只记录，不替换原失败原因；Socket 仍交给 run 统一关闭。
 void abort_connection(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                       const ConnectionOptions& o, const std::string& reason) {
     state(c, ConnectionState::Failed, o);
-    log(o, "[ABORT] " + reason);
+    log(o, "[ABORT] " + reason, LogLevel::Error);
     // Best-effort notification; preserve the original reason if the network fails.
     try { if (c.session_id) send(socket, router, c, o, control(c, kFlagRst)); }
-    catch (const std::exception& error) { log(o, std::string("[RST_SEND_FAILED] ") + error.what()); }
+    catch (const std::exception& error) { log(o, std::string("[RST_SEND_FAILED] ") + error.what(), LogLevel::Error); }
 }
+
 
 void close_sender(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                   const ConnectionOptions& o, bool all_data_confirmed) {
-    validate_options(o);
     require_established(c, true);
     if (!all_data_confirmed) {
         abort_connection(socket, router, c, o, "unconfirmed data prevents normal close");
@@ -281,6 +317,7 @@ void close_sender(UdpSocket socket, const UdpEndpoint& router, Connection& c,
     auto idle = Clock::now() + std::chrono::milliseconds(o.idle_timeout_ms);
     for (;;) {
         if (Clock::now() >= idle) failed(c, o, "waiting for peer FIN timed out");
+
         const auto wait_until = c.state == ConnectionState::FinWait1 ? std::min(timer.next, idle) : idle;
         auto packet = receive_connection_packet(socket, router, c, o, remaining_ms(wait_until));
         if (packet && packet->header.flags == kFlagAck && packet->header.ack == kCloseAck &&
@@ -288,8 +325,8 @@ void close_sender(UdpSocket socket, const UdpEndpoint& router, Connection& c,
             state(c, ConnectionState::FinWait2, o);
             idle = Clock::now() + std::chrono::milliseconds(o.idle_timeout_ms);
         }
+       
         if (packet && packet->header.flags == kFlagFin) {
-            // FIN itself proves the receiver accepted our FIN, even if its ACK was lost.
             send(socket, router, c, o, control(c, kFlagAck, kCloseAck));
             state(c, ConnectionState::TimeWait, o);
             break;
@@ -297,21 +334,22 @@ void close_sender(UdpSocket socket, const UdpEndpoint& router, Connection& c,
         if (c.state == ConnectionState::FinWait1 && Clock::now() >= timer.next)
             timer.resend(socket, router, c, o, fin);
     }
-    // Cover the peer's full FIN retry horizon, including a lost final ACK.
+    //(最大重传次数 + 1) × RTO
     const auto linger_ms = (static_cast<std::uint64_t>(o.max_retries) + 1) * o.rto_ms;
     const auto linger = Clock::now() + std::chrono::milliseconds(linger_ms);
     log(o, "[TIME_WAIT] duration_ms=" + std::to_string(linger_ms));
     while (Clock::now() < linger) {
         auto packet = receive_connection_packet(socket, router, c, o, remaining_ms(linger));
+        // TIME_WAIT 中对方重发 FIN，说明最终 ACK 可能丢失；再次回复关闭 ACK。
         if (packet && packet->header.flags == kFlagFin)
             send(socket, router, c, o, control(c, kFlagAck, kCloseAck), true);
     }
     state(c, ConnectionState::Closed, o);
 }
 
+
 void close_receiver(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                     const ConnectionOptions& o, bool file_complete) {
-    validate_options(o);
     require_established(c, false);
     if (!file_complete) {
         abort_connection(socket, router, c, o, "incomplete file prevents normal close");
@@ -338,6 +376,7 @@ void close_receiver(UdpSocket socket, const UdpEndpoint& router, Connection& c,
             state(c, ConnectionState::Closed, o);
             return;
         }
+        // LAST_ACK 中又收到对方 FIN，可能是之前关闭 ACK 丢失；补 ACK 并重发自己的 FIN。
         if (packet && packet->header.flags == kFlagFin) {
             send(socket, router, c, o, control(c, kFlagAck, kCloseAck), true);
             timer.resend(socket, router, c, o, fin);

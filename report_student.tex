@@ -1,0 +1,2039 @@
+% -*- coding: utf-8 -*-
+%-------------------------designed by zcf--------------
+\documentclass[UTF8,a4paper,10pt,fontset=none]{ctexart}
+
+\usepackage[left=3.17cm, right=3.17cm, top=2.74cm, bottom=2.74cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{cite}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{placeins}
+
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}  %表格强制换行
+%-------------------------字体设置--------------
+% \usepackage{times} 
+% ================= 中文字体 =================
+
+% 正文：宋体
+\setCJKmainfont[
+    Path=fonts/,
+    BoldFont=simhei.ttf
+]{SIMSUN.TTC}
+
+% 黑体
+\setCJKfamilyfont{hei}[
+    Path=fonts/
+]{SIMHEI.TTF}
+
+% 楷体
+\setCJKfamilyfont{kai}[
+    Path=fonts/
+]{SIMKAI.TTF}
+
+\newcommand{\heiti}{\CJKfamily{hei}}
+\newcommand{\kaishu}{\CJKfamily{kai}}
+
+\newcommand{\yihao}{\fontsize{26pt}{36pt}\selectfont}           % 一号, 1.4 倍行距
+\newcommand{\erhao}{\fontsize{22pt}{28pt}\selectfont}          % 二号, 1.25倍行距
+\newcommand{\xiaoer}{\fontsize{18pt}{18pt}\selectfont}          % 小二, 单倍行距
+\newcommand{\sanhao}{\fontsize{16pt}{24pt}\selectfont}  %三号字
+\newcommand{\xiaosan}{\fontsize{15pt}{22pt}\selectfont}        % 小三, 1.5倍行距
+\newcommand{\sihao}{\fontsize{14pt}{21pt}\selectfont}            % 四号, 1.5 倍行距
+\newcommand{\banxiaosi}{\fontsize{13pt}{19.5pt}\selectfont}    % 半小四, 1.5倍行距
+\newcommand{\xiaosi}{\fontsize{12pt}{18pt}\selectfont}            % 小四, 1.5倍行距
+\newcommand{\dawuhao}{\fontsize{11pt}{11pt}\selectfont}       % 大五号, 单倍行距
+\newcommand{\wuhao}{\fontsize{10.5pt}{15.75pt}\selectfont}    % 五号, 单倍行距
+%-------------------------章节名----------------
+\CTEXsetup[name={,、},number={ \chinese{section}}]{section}
+\CTEXsetup[name={（,）},number={\chinese{subsection}}]{subsection}
+\CTEXsetup[name={,.},number={\arabic{subsubsection}}]{subsubsection}
+%-------------------------页眉页脚--------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lhead{\kaishu \leftmark}
+% \chead{}
+\rhead{\kaishu 计算机网络实验报告}%加粗\bfseries 
+\lfoot{}
+\cfoot{\thepage}
+\rfoot{}
+\renewcommand{\headrulewidth}{0.1pt}  
+\renewcommand{\footrulewidth}{0pt}%去掉横线
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}%标题横线
+\newcommand{\HRulegrossa}{\rule{\linewidth}{1.2mm}}
+%-----------------------伪代码------------------
+\usepackage{algorithm}  
+\usepackage{algorithmicx}  
+\usepackage{algpseudocode}  
+\floatname{algorithm}{Algorithm}  
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}  
+\renewcommand{\algorithmicensure}{\textbf{Output:}} 
+\usepackage{lipsum}  
+\makeatletter
+\newenvironment{breakablealgorithm}
+  {% \begin{breakablealgorithm}
+  \begin{center}
+     \refstepcounter{algorithm}% New algorithm
+     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
+     \renewcommand{\caption}[2][\relax]{% Make a new \caption
+      {\raggedright\textbf{\ALG@name~\thealgorithm} ##2\par}%
+      \ifx\relax##1\relax % #1 is \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
+      \else % #1 is not \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}%
+      \fi
+      \kern2pt\hrule\kern2pt
+     }
+  }{% \end{breakablealgorithm}
+     \kern2pt\hrule\relax% \@fs@post for \@fs@ruled
+  \end{center}
+  }
+\makeatother
+%------------------------代码-------------------
+\usepackage{xcolor} 
+\usepackage{listings} 
+\lstset{ 
+breaklines,%自动换行
+basicstyle=\small,
+escapeinside=``,
+keywordstyle=\color{ blue!70} \bfseries,
+commentstyle=\color{red!50!green!50!blue!50},% 
+stringstyle=\ttfamily,% 
+showstringspaces=false,%
+extendedchars=false,% 
+linewidth=\textwidth,% 
+numbers=left,% 
+numberstyle=\tiny \color{blue!50},% 
+frame=trbl% 
+rulesepcolor= \color{ red!20!green!20!blue!20} 
+}
+%------------超链接----------
+\usepackage[colorlinks,linkcolor=black,anchorcolor=blue]{hyperref}
+%------------------------TODO-------------------
+\usepackage{enumitem,amssymb}
+\newlist{todolist}{itemize}{2}
+\setlist[todolist]{label=$\square$}
+% for check symbol 
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+\newcommand{\done}{\rlap{$\square$}{\raisebox{2pt}{\large\hspace{1pt}\cmark}}\hspace{-2.5pt}}
+\newcommand{\wontfix}{\rlap{$\square$}{\large\hspace{1pt}\xmark}}
+%------------------------水印-------------------
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{eso-pic}
+
+\newcommand{\watermark}[3]{\AddToShipoutPictureBG{
+\parbox[b][\paperheight]{\paperwidth}{
+\vfill%
+\centering%
+\tikz[remember picture, overlay]%
+  \node [rotate = #1, scale = #2] at (current page.center)%
+    {\textcolor{gray!80!cyan!30!magenta!30}{#3}};
+\vfill}}}
+
+
+
+%———————————————————————————————————————————正文———————————————————————————————————————————————
+%----------------------------------------------
+\begin{document}
+\begin{titlepage}
+    \begin{center}
+    \includegraphics[width=0.8\textwidth]{NKU.png}\\[1cm]    
+    \textsc{\Huge \kaishu{\textbf{南\ \ \ \ \ \ 开\ \ \ \ \ \ 大\ \ \ \ \ \ 学}} }\\[0.9cm]
+    \textsc{\huge \kaishu{\textbf{密码与网络空间安全学院}}}\\[0.5cm]
+    \textsc{\Large \textbf{计算机网络实验报告}}\\[0.8cm]
+    \HRule \\[0.9cm]
+    { \LARGE \bfseries 实验三：设计可靠传输协议并编程实现}\\[0.4cm]
+    \HRule \\[2.0cm]
+    \centering
+    \textsc{\LARGE 刘芳希\kaishu{\ \ \ \ }}\\[0.5cm]
+    \textsc{\LARGE \kaishu{学号\ :\ 2412084}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{年级\ :\ 2024级}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{专业\ :\ 信息安全、法学双学位班}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{指导教师\ :\ 吴英}}\\[0.5cm]
+    \vfill
+    {\Large \today}
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+%----------------------------------------------------------------
+\newpage
+\watermark{60}{10}{NKU}
+\setcounter{page}{1}
+\section{实验目的}
+\begin{enumerate}
+    \item 掌握在用户空间利用C/C++调用基础Socket接口，基于无连接的数据报套接字实现面向连接的可靠传输机制，不使用现成的可靠传输框架。
+    \item 深入理解并实现可靠传输的核心协议机制，包括连接管理（建立连接、关闭连接与异常处理）、差错检测（校验和）、流水线选择确认重传以及固定大小滑动窗口。
+    \item 实现单向数据传输与双向控制信息交互，统计文件传输时间与平均吞吐率，分析不同窗口大小在丢包条件下对传输性能的影响。
+    \item 练习将协议拆分为多个模块实现，并通过日志和文件比较检查程序是否按预期运行。
+\end{enumerate}
+
+\section{实验原理}
+UDP可以发送和接收数据报，但不会保证报文一定到达，也不会保证到达顺序。因此，本实验需要在UDP之上补充确认、重传和连接管理等功能，使接收端能够完整地还原发送文件。
+
+\subsection{连接管理与状态机}
+连接管理负责维护通信双方的会话状态：
+\begin{itemize}
+    \item \textbf{建立连接}：通过控制报文交互完成连接建立与参数协商，使双方进入已连接状态。
+    \item \textbf{关闭连接}：通过控制报文交互有序释放连接，保证已发送数据与控制状态妥善结束。
+    \item \textbf{异常处理}：针对报文丢失、超时、乱序、异常断开或非法报文等情况，引入超时重传、重传次数上限及状态清理/回退机制。
+\end{itemize}
+
+\subsection{差错检测}
+通过在自定义协议头部设置校验和字段实现比特差错检测：
+\begin{itemize}
+    \item 发送端在封装报文时，按约定规则对协议首部与载荷计算校验和并填入头部。
+    \item 接收端对包含校验和字段的整个报文重新计算，结果应为0；否则丢弃该报文，等待发送端超时重传。
+\end{itemize}
+
+\subsection{流水线确认与选择重传}
+本实验采用选择重传协议（Selective Repeat，SR）。发送端可以连续发送多个包，接收端分别确认已经收到的包；如果其中某个包丢失，发送端只重传这个包。具体处理如下：
+
+\subsection{固定窗口与单向数据/双向控制}
+\begin{itemize}
+    \item \textbf{固定滑动窗口}：发送窗口与接收窗口采用相同的固定大小，用于约束窗口内未确认/待接收分组的范围，协调收发双方的分组处理节奏。
+    \item \textbf{单向数据与双向控制}：有效业务数据按单向流从发送端传向接收端，而连接控制、确认应答等控制信息在通信双方之间双向交互。
+\end{itemize}
+
+\subsection{传输性能评估}
+在规定测试环境下传输测试文件，通过以下指标与实验对比评估协议性能：
+\begin{itemize}
+    \item \textbf{传输时间}：分别记录收发两端的数据阶段耗时，具体起止点见日志与性能统计模块；测试对比统一使用发送端结果。
+    \item \textbf{平均吞吐率}：单位时间内成功传输的有效文件数据量，可表示为：
+    \[
+    \text{平均吞吐率} = \frac{\text{测试文件总字节数}}{\text{总传输时间}}
+    \]
+    \item \textbf{窗口大小与丢包的影响}：在丢包与延迟环境下，过小的窗口会限制在途分组数量，降低链路吞吐；增大窗口有助于提升流水线并发度，但在丢包率较高时，重传开销与缓冲区占用会随之增加，性能提升会趋缓甚至受限。
+\end{itemize}
+
+
+\section{实验过程}
+
+\subsection{系统总体架构与模块划分}
+
+本实验使用C++和原生UDP Socket编写程序。运行时需要启动发送端、接收端和教师提供的Router。发送端读取文件，接收端保存文件，Router负责转发报文并设置丢包和时延。文件内容只从发送端传向接收端，握手、确认和关闭连接所用的报文则需要双向传输。
+
+为了方便逐步编写和调试，我把程序分成了8个模块。发送端和接收端共用UDP通信、报文编解码等基础代码，各自维护发送窗口或接收窗口。各模块的作用和对应文件见表~\ref{tab:system_modules}。
+
+\begin{table}[H]
+    \centering
+    \caption{系统功能模块划分}
+    \label{tab:system_modules}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{
+        p{0.15\linewidth}
+        p{0.45\linewidth}
+        p{0.25\linewidth}
+    }
+        \hline
+        \textbf{模块} & \textbf{主要职责} & \textbf{对应源文件} \\
+        \hline
+
+        配置与启动 &
+        解析运行模式、通信地址、文件路径、窗口大小及超时参数，
+        完成参数检查和程序初始化。 &
+        \texttt{main.cpp}、
+        \texttt{config.h/.cpp} \\
+        \hline
+
+        UDP通信 &
+        使用基本Socket函数完成初始化、端口绑定、报文收发和
+        接收等待，为上层协议提供数据报通信能力。 &
+        \texttt{udp\_io.h/.cpp} \\
+        \hline
+
+        协议报文与校验 &
+        定义报文类型和字段，完成报文序列化、解析及合法性检查，
+        计算和验证校验和。 &
+        \texttt{protocol.h/.cpp} \\
+        \hline
+
+        连接管理 &
+        维护连接状态，完成连接建立、参数确认和连接关闭，
+        处理控制报文超时及连接异常。 &
+        \texttt{connection.h/.cpp} \\
+        \hline
+
+        发送端可靠传输 &
+        维护发送窗口和未确认报文，执行流水线发送、选择确认
+        处理、超时重传及发送窗口滑动。 &
+        \texttt{sender.h/.cpp} \\
+        \hline
+
+        接收端可靠传输 &
+        维护接收窗口，缓存乱序数据，处理重复报文，发送选择
+        确认，并将连续数据按序交付给文件模块。 &
+        \texttt{receiver.h/.cpp} \\
+        \hline
+
+        文件读写 &
+        以二进制方式读取和分块文件，按序写入接收数据，
+        处理文件长度、最后一个数据块及文件完成状态。 &
+        \texttt{file\_io.h/.cpp} \\
+        \hline
+
+        日志与性能统计 &
+        记录报文收发、窗口边界变化和重传事件，统计传输耗时、
+        平均有效吞吐率及重传次数。 &
+        \texttt{logger.h/.cpp}、
+        \texttt{stats.h} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+程序启动后先检查命令行参数，再建立连接，确认两端的窗口大小和数据块大小一致。随后发送端分块读取文件，根据窗口剩余空间发送DATA报文。报文经过编码后交给UDP模块，再由Router转发到接收端。
+
+接收端先检查报文格式和校验和，再根据序号决定是否接收。窗口内的新包会被缓存，并得到对应的ACK。如果前面还有包没到，后到的包就先留在缓存中；等缺少的包到达后，再连续写入文件。发送端收到ACK后更新窗口，对超时仍未确认的包进行重传。
+
+全部数据确认后，双方关闭连接并输出结果。调试时，我主要通过状态变化、窗口边界和重传日志判断程序执行到了哪一步，再结合耗时和吞吐率比较不同测试条件下的表现。
+
+\subsection{自定义可靠传输协议设计}
+
+协议设计主要解决三个问题：如何确定一次传输的开始和结束，如何发现报文错误，以及丢包或乱序后如何恢复文件。为此，我设置了连接控制报文、校验和、逐包ACK和滑动窗口。数据和控制报文都通过Router转发。
+
+\subsubsection{报文首部格式设计}
+
+每个协议报文由24字节首部和后面的载荷组成，字段见表~\ref{tab:packet_header}。由于UDP首部已经包含源端口和目的端口，我没有在自定义首部中再保存一遍。
+
+\begin{table}[htbp]
+    \centering
+    \caption{自定义协议首部格式}
+    \label{tab:packet_header}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{
+        p{0.22\linewidth}
+        p{0.12\linewidth}
+        p{0.51\linewidth}
+    }
+        \hline
+        \textbf{字段} & \textbf{字节数} & \textbf{含义} \\
+        \hline
+        magic & 2 & 协议标识，用于过滤非本协议报文。 \\
+        version & 1 & 协议版本号。 \\
+        flags & 1 & 报文类型标志，支持多个标志组合。 \\
+        session\_id & 4 & 会话标识，区分不同连接及历史残留报文。 \\
+        seq & 4 & 数据包序号，以数据块为编号单位。 \\
+        ack & 4 & 确认的数据包序号，在数据确认报文中有效。 \\
+        window & 2 & 本次连接使用的固定窗口大小。 \\
+        length & 2 & 载荷长度，不包含首部。 \\
+        checksum & 2 & 覆盖首部及载荷的16位校验和。 \\
+        reserved & 2 & 保留字段，发送时置零。 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+flags字段使用独立比特表示SYN、ACK、FIN、DATA和RST，分别用于
+建立连接、确认、关闭连接、传输数据和异常终止。其中SYN与ACK
+可以组合表示建连响应。ACK字段的含义结合连接状态和报文类型
+判断，只有数据传输阶段的纯ACK报文用于确认具体的数据包。
+
+数据序号从0开始，每个数据块占用一个序号。连接控制报文不占用
+数据序号空间。发送端在SYN报文载荷中携带文件长度、数据块大小
+等传输元信息，使接收端能够确定数据块总数和文件完成条件。
+文件长度使用64位无符号整数表示，数据块总数为
+\[
+    N = \left\lceil \frac{F}{L} \right\rceil ,
+\]
+其中，$F$为文件字节数，$L$为每个完整数据块的有效载荷长度。
+最后一个数据块的实际长度由length字段给出。
+
+多字节整数统一按网络字节序编码。在协议模块中，我使用移位操作，按高字节在前的顺序逐字节写入，效果与htons、htonl转换后复制字节相同。64位文件长度先写高32位，再写低32位。这样不需要直接发送结构体，也就不会受到结构体填充字节的影响。
+
+校验和采用16位反码求和。发送时先将checksum字段置零，对整个
+首部和载荷按16位求和，将进位回卷后取反；若总长度为奇数，
+计算时在末尾补一个零字节，该补位不实际发送。接收端重新计算
+校验和，验证失败的报文直接丢弃，不返回成功确认，由发送端
+通过超时重传恢复。
+
+解析报文时，首先检查数据报是否包含完整首部，再验证协议标识、
+版本、声明长度与实际长度是否一致。完整报文长度不得超过
+路由模拟程序规定的15000字节上限。
+
+\subsubsection{连接状态机与控制交互设计}
+
+连接过程划分为未连接、连接建立、数据传输和连接关闭四个阶段。
+发送端维护CLOSED、SYN\_SENT、ESTABLISHED、
+FIN\_WAIT和TIME\_WAIT等状态；接收端维护LISTEN、
+SYN\_RECEIVED、ESTABLISHED和LAST\_ACK等状态。
+
+\paragraph{连接建立}
+
+连接建立采用三次握手，交互顺序如下：
+\[
+\begin{array}{rcl}
+    \text{发送端} & \xrightarrow{\mathrm{SYN}} & \text{接收端} \\
+    \text{发送端} & \xleftarrow{\mathrm{SYN+ACK}} & \text{接收端} \\
+    \text{发送端} & \xrightarrow{\mathrm{ACK}} & \text{接收端}
+\end{array}
+\]
+
+发送端先生成非零的session\_id，并在SYN中带上窗口大小$W$和文件元信息。接收端检查窗口和数据块大小是否与本端配置一致：一致就回复SYN+ACK，不一致就发送RST并拒绝连接。发送端核对响应后回复ACK，进入ESTABLISHED状态。这里是检查两端参数一致，并不会自动选择较小的窗口。
+
+接收端收到第三次握手ACK后进入ESTABLISHED状态。为处理该ACK
+丢失的情况，发送端在收到重复SYN+ACK时重新发送ACK；接收端在
+SYN\_RECEIVED状态收到本会话的合法DATA时，也可将其视为发送端
+已经收到建连响应，完成状态转换后处理该数据包。
+
+窗口大小在连接建立时确定，单次传输过程中保持不变。
+改变窗口大小后需要重新建立连接。
+
+\paragraph{数据传输}
+
+连接建立后，发送端在发送窗口范围内连续发送DATA报文。
+接收端对校验正确且符合窗口规则的数据包返回逐包ACK，
+其中ack字段填写该数据包的序号。确认报文和数据报文均通过
+路由模拟程序转发。
+
+接收端根据文件长度和数据块大小检查每个数据块的长度，
+并按序写入文件。发送端只有在全部数据包均被确认后，才启动
+连接关闭流程；接收端只有在全部数据均已按序写入且文件长度
+正确后，才认可正常传输结束。空文件跳过数据传输阶段，
+直接进入关闭流程。
+
+\paragraph{连接关闭}
+
+连接关闭采用四次控制交互：
+\[
+\begin{array}{rcl}
+    \text{发送端} & \xrightarrow{\mathrm{FIN}} & \text{接收端} \\
+    \text{发送端} & \xleftarrow{\mathrm{ACK}} & \text{接收端} \\
+    \text{发送端} & \xleftarrow{\mathrm{FIN}} & \text{接收端} \\
+    \text{发送端} & \xrightarrow{\mathrm{ACK}} & \text{接收端}
+\end{array}
+\]
+
+发送端发出FIN后等待确认。接收端在此前已经完成文件写入和关闭，收到FIN后先回复ACK，再发送自己的FIN并进入LAST\_ACK状态。发送端收到该FIN后回复最终ACK，并进入TIME\_WAIT；接收端收到最终ACK后进入CLOSED状态。
+
+发送端在TIME\_WAIT期间保留必要的会话状态，若再次收到本会话的
+FIN，则重新返回ACK，以恢复最后一次确认丢失的情况。若关闭ACK
+与FIN发生乱序，发送端仍需识别接收端FIN并完成确认，不能直接
+将其丢弃。
+
+\paragraph{超时与异常处理}
+
+需要等待响应的控制报文均设置超时重传机制。设超时时间为
+$T_{\mathrm{RTO}}$，最大重传次数为$K$，在规定时间内未收到
+有效响应时重新发送；超过重传上限后终止连接，输出失败原因，
+不将未完成文件标记为传输成功。$T_{\mathrm{RTO}}$和$K$作为
+可配置参数，以适应不同的测试时延。
+
+丢包后可能收到重复的SYN或FIN，因此程序需要根据当前状态补发响应，不能重新创建会话或文件。发送端在TIME\_WAIT期间继续处理重复FIN；对于其他会话的报文则直接丢弃。程序还设置了无进展超时，避免对方退出后一直等待。
+
+\subsubsection{选择确认（SR）与滑动窗口设计}
+
+数据传输采用SR方式：每个包分别确认，发送端只重传超时未确认的包。两端窗口大小均为$W$，单位是数据包个数。窗口大小在一次连接中不变，但左右边界会随着传输前移。
+
+\paragraph{发送窗口}
+
+设发送窗口起点为$b_s$，下一个待发送序号为$n_s$，
+则发送窗口范围为
+\[
+    [b_s,\ b_s+W).
+\]
+当$n_s < b_s+W$且仍有待发送数据时，发送端可以继续发送新包，
+无需等待前一个包的确认，从而形成流水线传输。
+
+发送端为每个未确认包保存报文内容、确认状态和最近发送时间。
+收到ACK$(i)$后，首先检查$i$是否属于本会话已发送的数据范围，
+再将第$i$个包标记为已确认。只有从$b_s$开始的连续数据包均已
+确认时，窗口起点才向前移动；后续包的确认不能越过前面的
+未确认缺口。
+
+例如，当窗口起点为4，已经收到ACK$(5)$和ACK$(6)$，
+但尚未收到ACK$(4)$时，窗口起点仍保持为4。
+收到ACK$(4)$后，若第4、5、6包均已确认，窗口起点可推进至7。
+
+\paragraph{接收窗口}
+
+设接收窗口起点为$b_r$，则接收窗口范围为
+\[
+    [b_r,\ b_r+W).
+\]
+接收端根据数据包序号$i$进行处理：
+\begin{enumerate}
+    \item 对于窗口内尚未接收的数据包，校验通过后保存至缓存，
+    标记为已接收，并返回ACK$(i)$。
+    \item 对于窗口内的重复包，不重复缓存或写入文件，
+    但重新返回ACK$(i)$。
+    \item 对于已交付范围内的历史重复包，不重复写入，
+    并重新返回ACK$(i)$，使发送端能够从确认丢失中恢复。
+    \item 对于超出接收窗口右边界的数据包，不缓存，
+    不返回成功确认，等待后续重传。
+\end{enumerate}
+
+当$b_r$对应的数据包已到达时，接收端从窗口起点开始，
+将连续已接收的数据依次写入文件，释放对应缓存，并推进$b_r$。
+窗口内尚未形成连续序列的乱序包继续保留。
+
+\paragraph{选择确认与超时重传}
+
+ACK$(i)$仅表示第$i$个数据包已被正确接收，不表示此前所有数据包
+均已收到。本协议不采用累计ACK语义，也不额外使用TCP式SACK
+区间格式。
+
+发送端分别检查每个未确认包的超时状态。当某包距离最近一次发送
+超过$T_{\mathrm{RTO}}$时，仅重传该包并更新发送时间，
+已经确认的包不再重传。计时可由统一事件循环逐项检查，
+不要求为每个数据包创建独立线程或系统定时器。
+
+\paragraph{序号空间与回绕约束}
+
+设序号字段位宽为$k$，序号空间大小为$2^k$。采用模序号循环使用
+时，为避免新旧窗口发生歧义，SR协议要求
+\[
+    2W \leq 2^k.
+\]
+
+本协议使用32位数据序号。针对本实验文件规模，单次连接内采用
+不回绕的连续编号，并限制数据块总数$N<2^{32}$；超出范围的文件
+在建立连接前拒绝传输。不同连接通过session\_id区分。
+因此，实现中可以在扩展为64位的边界计算上进行普通序号比较，
+避免计算$b_s+W$或$b_r+W$时发生32位整数溢出。
+
+\subsection{核心模块实现方法}
+% 对应实验要求(3)的“实现方法说明”与(4)的“基本Socket函数编写”，按8个模块逐一展开关键数据结构与核心函数逻辑（可配关键伪代码或核心代码片段）
+
+\subsubsection{配置与启动模块
+（\texttt{main.cpp}、\texttt{config.h}、\texttt{config.cpp}）}
+
+我把参数处理放在\texttt{config.cpp}中，解析后的结果保存在\texttt{config.h}定义的Config对象里。\texttt{main.cpp}读取命令行，再根据配置启动发送端或接收端。这样后面的模块可以直接使用已经检查过的参数，不必重复解析命令行。
+
+\paragraph{参数组织与解析流程}
+
+程序通过命令行接收参数，使用send和receive区分发送端与接收端。
+发送模式必须通过\texttt{--file}指定待发送文件；接收模式必须
+通过\texttt{--output}指定接收文件的保存路径。其余参数使用
+“选项名+参数值”的形式提供，未指定时采用Config结构体中的
+默认值。主要参数如表~\ref{tab:startup_config}所示。
+
+\begin{table}[H]
+    \centering
+    \caption{配置与启动模块的主要参数}
+    \label{tab:startup_config}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{
+        p{0.29\linewidth}
+        p{0.31\linewidth}
+        p{0.25\linewidth}
+    }
+        \hline
+        \textbf{参数} & \textbf{含义} & \textbf{默认值} \\
+        \hline
+        send / receive & 工作模式 & 必须指定 \\
+        \texttt{--bind-ip} & 本地绑定IPv4地址 & 127.0.0.1 \\
+        \texttt{--bind-port} & 本地绑定端口 & 发送9001，接收9002 \\
+        \texttt{--router-ip} & Router的IPv4地址 & 127.0.0.1 \\
+        \texttt{--router-port} & Router监听端口 & 9000 \\
+        \texttt{--file} & 待发送文件路径 & 发送模式必须指定 \\
+        \texttt{--output} & 接收文件保存路径 & 接收模式必须指定 \\
+        \texttt{--window} & 固定窗口大小$W$ & 16个数据包 \\
+        \texttt{--payload} & 每个数据块的载荷大小 & 1200字节 \\
+        \texttt{--rto-ms} & 重传超时时间RTO & 1000\,ms \\
+        \texttt{--max-retries} & 最大重传次数 & 20次 \\
+        \texttt{--idle-timeout-ms} & 无进展超时时间 & 120000\,ms \\
+        \texttt{--log-level} & 日志级别 & info \\
+        \texttt{--check} & 仅检查并输出配置 & 默认关闭 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+启动时先检查是否需要显示帮助，再调用\texttt{parse\_config}读取模式和选项。未知选项、重复选项和缺少值都会报错。数值参数使用\texttt{std::from\_chars}转换，并检查整个字符串是否都被解析。例如，\texttt{--window 7abc}不能只取前面的7作为有效窗口大小。
+
+在Windows环境下，程序通过\texttt{GetCommandLineW}和
+\texttt{CommandLineToArgvW}读取Unicode命令行，再转换为UTF-8，
+配合\texttt{std::filesystem::u8path}处理中文及带空格的路径。
+
+\paragraph{参数合法性检查}
+
+配置检查分为通信参数、传输参数和文件路径三部分。
+
+通信参数方面，本地地址与Router地址采用点分十进制IPv4格式，
+各地址段必须位于0至255之间，端口范围为1至65535。
+程序同时检查明显的本地端点与Router端点冲突。该检查只针对
+配置值，实际端口是否被其他进程占用，需要在Socket绑定时判断。
+
+传输参数方面，窗口大小满足
+\[
+    1 \leq W \leq 1024.
+\]
+其中1024为程序设置的资源上限。数据载荷大小满足
+\[
+    1 \leq L \leq 14976,
+\]
+加上24字节协议首部，保证完整报文不超过路由程序规定的
+15000字节上限。RTO必须为正整数，且无进展超时时间不得小于RTO。
+日志级别支持debug、info、warning和error。窗口参数由配置对象提供给后续
+传输模块，单次连接期间保持固定；双方参数是否一致，需要由
+连接建立模块进一步确认。
+
+文件路径方面，发送模式要求输入路径对应已存在的普通文件，
+并通过二进制输入流检查文件能否打开读取，同时获取文件长度。
+接收模式要求输出文件尚不存在，且父目录已经存在，以防止
+误覆盖已有文件。配置检查阶段不创建接收文件，因此输出目录
+的实际写入权限仍需在文件模块创建文件时检查。
+
+\paragraph{启动流程与异常处理}
+
+模块主要执行流程可概括为以下伪代码：
+
+\begin{verbatim}
+START
+    args <- read_command_line_as_utf8()
+
+    if args is empty or help is requested:
+        print_help()
+        return 0
+
+    try:
+        config <- parse_config(args)
+        print_config(config)
+
+        if config.check_only:
+            print_check_success()
+            return 0
+
+        return run_transfer_entry(config)
+
+    catch ConfigError:
+        print_configuration_error()
+        return 2
+
+    catch FileSystemError or OtherError:
+        print_startup_error()
+        return 3
+END
+\end{verbatim}
+
+正式传输前，可以使用\texttt{--check}只检查并打印配置。该模式不会创建Socket、接收文件或日志文件。普通模式则继续初始化UDP，依次执行连接建立、文件传输和连接关闭；如果运行过程中出现异常，由主函数输出错误并清理资源。
+
+日志输出采用统一前缀，例如\texttt{[CONFIG]}用于展示启动配置，
+\texttt{[CONFIG\_ERROR]}用于提示参数错误。通过区分退出码与
+错误信息，能够快速定位参数输入、文件访问和模块接入方面的问题。
+
+\subsubsection{UDP通信基础模块（\texttt{udp\_io.h/.cpp}）}
+
+UDP模块主要负责把字节数组发出去，以及在指定时间内接收一个数据报。这里直接使用原生Socket API，没有使用网络框架。\texttt{udp\_io.h}定义地址和接收结果等类型，\texttt{udp\_io.cpp}实现初始化、绑定、收发和关闭操作。
+
+\paragraph{网络初始化与端口绑定}
+
+Windows环境下，程序首先通过\texttt{WSAStartup}初始化
+Winsock 2.2，并检查初始化结果。随后调用
+\[
+    \texttt{socket(AF\_INET, SOCK\_DGRAM, IPPROTO\_UDP)}
+\]
+创建IPv4 UDP套接字。其中，AF\_INET表示IPv4地址族，
+SOCK\_DGRAM表示数据报套接字，IPPROTO\_UDP指定UDP协议。
+
+本地地址使用\texttt{sockaddr\_in}结构表示。程序通过
+\texttt{inet\_pton}将点分十进制IPv4字符串转换为二进制地址，
+通过\texttt{htons}将端口转换为网络字节序，再调用
+\texttt{bind}绑定配置中指定的本地地址和端口。
+
+为避免同一端点被其他程序共享，Windows实现设置
+\texttt{SO\_EXCLUSIVEADDRUSE}选项。同时使用
+\texttt{ioctlsocket(FIONBIO)}将套接字设置为非阻塞模式。
+若创建后的配置或绑定操作失败，则立即关闭已经创建的套接字，
+再将异常交给上层处理。
+
+绑定后使用\texttt{getsockname}读取实际使用的地址和端口。命令行配置要求端口位于1至65535之间；底层\texttt{udp\_open\_bound}接口本身也可以接收端口0，供直接调用接口的测试使用，由系统分配空闲端口。
+
+\paragraph{数据报发送}
+
+发送时，上层先把协议首部和载荷编码成一个字节数组，再传给\texttt{udp\_send}。这个函数检查长度和目标端口后，调用\texttt{sendto}发送整个数据报。
+
+完整报文不得超过路由程序规定的15000字节，因此该限制包含
+自定义协议首部，而非仅限制文件数据载荷。函数允许发送
+零长度数据报，并检查系统返回的发送字节数是否与预期一致。
+
+套接字设置为非阻塞模式。系统调用被中断时会重试，其他发送错误则抛给上层处理。这里需要区分“发送调用成功”和“对方收到”：\texttt{sendto}成功只说明系统接受了数据报，是否真正到达还要靠后面的ACK判断。
+
+\paragraph{带超时的数据报接收}
+
+接收采用\texttt{select}加\texttt{recvfrom}的方式：先等待Socket可读，再读取数据报。调用者通过timeout\_ms指定最多等待多久，0表示立即检查，负数则作为非法参数处理。
+
+程序使用\texttt{std::chrono::steady\_clock}记录截止时间，
+避免系统时钟调整影响超时判断。每轮等待前重新计算剩余时间，
+并初始化\texttt{fd\_set}和\texttt{timeval}，再调用
+\texttt{select}。其返回值处理方式为：
+\begin{itemize}
+    \item 大于0：套接字可读，调用\texttt{recvfrom}接收报文；
+    \item 等于0：等待超时，返回Timeout状态；
+    \item 小于0：检查系统错误，可重试的中断在剩余时间内继续，
+    其他错误抛出异常。
+\end{itemize}
+
+若\texttt{select}返回可读后，\texttt{recvfrom}仍报告暂不可读，
+则在原截止时间范围内继续等待，避免重新开始一个完整超时周期。
+操作系统调度可能带来少量额外开销，因此该等待不属于硬实时保证。
+
+接收流程的关键伪代码如下：
+
+\begin{verbatim}
+receive(socket, timeout_ms):
+    validate socket and timeout
+    deadline = steady_clock.now() + timeout_ms
+
+    loop:
+        remaining = max(deadline - steady_clock.now(), 0)
+        ready = select(socket, remaining)
+
+        if ready == 0:
+            return Timeout
+
+        if ready indicates an error:
+            retry an interrupt within the deadline
+            otherwise report the error
+
+        result = recvfrom(socket)
+
+        if result indicates oversized input:
+            return Oversized
+
+        if result indicates an interrupt or would-block:
+            retry within the deadline
+            otherwise return Timeout
+
+        if result indicates another error:
+            report the error
+
+        return Received(source, bytes)
+\end{verbatim}
+
+接收结果通过枚举区分Received、Timeout和Oversized三种状态。
+Received提供实际来源地址和接收到的字节数组。零长度UDP数据报
+仍属于Received，不能仅根据数据数组为空判断超时。
+
+接收缓冲区大小设置为15001字节，比合法报文上限多一个字节。
+当接收长度超过15000字节，或Windows返回
+\texttt{WSAEMSGSIZE}时，将该数据报标记为Oversized并丢弃，
+不向上层交付可能被截断的数据。
+
+\paragraph{Router转发地址设置}
+
+正式传输时，发送端和接收端均绑定各自的本地地址与端口，
+发送报文的目标端点均应使用配置中的router\_ip和router\_port。
+Router程序中的服务器地址则配置为接收端的监听地址与端口，
+从而形成如下转发路径：
+\[
+    \text{发送端}
+    \longleftrightarrow
+    \text{Router}
+    \longleftrightarrow
+    \text{接收端}.
+\]
+
+该地址设置同时适用于数据报文和控制报文，接收端返回的ACK
+也应经Router转发。UDP模块本身允许调用者指定目标端点，
+因此是否经过Router由上层调用时传入的地址决定。
+
+\texttt{recvfrom}返回的是数据报的实际来源端点。经过Router
+转发后，该端点通常为Router，不能直接将其解释为原始发送端地址。
+后续协议模块应结合会话信息识别逻辑连接。
+
+\paragraph{资源释放与模块验证}
+
+程序结束或发生异常时，先通过\texttt{closesocket}关闭套接字，
+再通过\texttt{WSACleanup}清理网络环境。
+\texttt{udp\_close}在关闭后将句柄设为无效值，对无效句柄重复
+调用不会再次关闭。系统调用失败时，异常中保留操作名称和
+系统错误码，便于定位端口占用等问题。
+
+
+\subsubsection{协议报文与校验模块（\texttt{protocol.h/.cpp}）}
+
+这一模块负责在Packet对象和网络字节数组之间转换。发送时，\texttt{encode\_packet}写入首部、载荷和校验和；接收时，\texttt{decode\_packet}检查收到的字节并还原字段。UDP模块只负责收发字节，具体字段的含义由协议模块处理。
+
+\paragraph{报文结构定义}
+
+程序使用PacketHeader保存主机内存中的首部信息，使用Packet
+组合首部与可变长度载荷。其核心定义如下：
+
+\begin{verbatim}
+struct PacketHeader {
+    std::uint8_t flags = kFlagData;
+    std::uint32_t session_id = 0;
+    std::uint32_t seq = 0;
+    std::uint32_t ack = 0;
+    std::uint16_t window = 16;
+};
+
+struct Packet {
+    PacketHeader header;
+    std::vector<std::uint8_t> payload;
+};
+\end{verbatim}
+
+其中，flags表示报文类型，session\_id标识逻辑会话，
+seq和ack分别表示数据块序号与逐包确认号，window表示固定窗口
+大小。载荷使用字节数组保存，能够容纳包含零字节的二进制数据。
+
+PacketHeader只保存调用者需要填写的信息。协议标识和版本使用常量，载荷长度从payload得到，校验和在编码时计算，保留字段置零。因此，内存中的结构体并不是线上24字节首部的直接副本。
+
+连接建立报文的载荷使用FileMetadata表示，包含64位文件长度
+和16位数据块大小，编码后固定为10字节。空文件允许建立连接，
+其数据块数量为0，不通过发送空DATA报文表示文件内容。
+
+\paragraph{内存对齐与序列化}
+
+C++结构体可能存在对齐填充，所以不能直接把\texttt{sizeof(PacketHeader)}当成首部长度。我没有使用\texttt{\#pragma pack(1)}，而是按约定的偏移逐字节写入24字节首部。这样报文格式比较明确，也方便检查每个字段的位置。
+
+所有多字节整数采用高位字节在前的网络字节序。
+例如，16位整数的编码方式为：
+
+\begin{verbatim}
+out[offset]     = uint8_t(value >> 8);
+out[offset + 1] = uint8_t(value);
+\end{verbatim}
+
+32位整数按照从高到低的顺序依次写入4个字节；
+64位文件长度则先编码高32位，再编码低32位。
+这一方式与使用htons、htonl后复制字节具有相同的字节序效果，
+同时避免未对齐指针访问及对Socket初始化的依赖。
+
+\texttt{encode\_packet}首先检查报文类型、会话标识、
+窗口和载荷约束，再分配首部空间。载荷长度和校验和分别写入
+偏移18和20的位置，保留字段位于偏移22并保持为零。
+编码流程如下：
+
+\begin{verbatim}
+encode_packet(packet):
+    validate packet fields and payload
+
+    bytes = 24 zero bytes
+    write magic, version and flags
+    write session_id, seq and ack in big-endian order
+    write window in big-endian order
+    write payload.size() into length
+
+    append payload to bytes
+
+    # checksum and reserved fields are initially zero
+    checksum = compute_checksum(bytes)
+    write checksum at offset 20 in big-endian order
+
+    return bytes
+\end{verbatim}
+
+最终字节数组的长度为
+\[
+    L_{\mathrm{packet}} = 24 + L_{\mathrm{payload}},
+\]
+并要求
+\[
+    L_{\mathrm{packet}} \leq 15000.
+\]
+
+\paragraph{反序列化与合法性检查}
+
+\texttt{decode\_packet}在读取固定偏移前，首先检查数据报长度
+是否至少为24字节，且不超过15000字节。随后读取length字段，
+要求声明的载荷长度与实际数据报长度严格一致，防止接受截断
+报文或带有多余尾部字节的报文。
+
+长度检查通过后，验证整个报文的校验和，再检查协议标识、
+版本号和保留字段。完成基础检查后，按网络字节序还原字段，
+复制载荷，并执行报文语义检查，主要包括：
+\begin{itemize}
+    \item 会话标识必须非零，窗口大小必须位于1至1024之间；
+    \item 类型必须是SYN、SYN与ACK组合、ACK、FIN、DATA或RST；
+    \item SYN及SYN与ACK组合报文必须携带合法的10字节文件元信息；
+    \item DATA载荷必须非空，ACK、FIN和RST不得携带载荷；
+    \item 非DATA报文的seq必须为零，非纯ACK报文的ack必须为零。
+\end{itemize}
+
+文件元信息还需满足数据块大小合法、数据块总数不超过
+$2^{32}-1$等约束，以适应单次会话内不回绕的序号设计。
+
+如果报文长度、校验和或字段不符合要求，解码函数就抛出ProtocolError，由收包流程记录原因并丢弃。这个模块只检查报文本身；会话是否匹配、序号是否在窗口内，还要由连接模块和收发模块继续判断。
+
+\paragraph{16位反码校验和计算}
+
+差错检测采用16位反码求和，即Internet Checksum。
+计算范围为完整的自定义协议首部与载荷，不包含UDP首部和
+UDP伪首部。
+
+计算时，将相邻两个字节按网络字节序组成一个16位整数，
+累加到32位变量中。每次相加后，将高于16位的进位回卷，
+加回低16位。若总长度为奇数，将最后一个字节作为高8位，
+低8位补零；补零仅用于计算，不加入实际发送报文。
+最后对折叠后的16位结果按位取反。
+
+其关键伪代码如下：
+
+\begin{verbatim}
+compute_checksum(bytes):
+    sum = 0
+    i = 0
+
+    while i < bytes.size():
+        word = uint32(bytes[i]) << 8
+
+        if i + 1 < bytes.size():
+            word = word OR bytes[i + 1]
+
+        sum = sum + word
+        sum = (sum AND 0xFFFF) + (sum >> 16)
+        i = i + 2
+
+    while (sum >> 16) != 0:
+        sum = (sum AND 0xFFFF) + (sum >> 16)
+
+    return uint16(NOT sum)
+\end{verbatim}
+
+发送时，先将checksum字段置零，对首部和载荷整体计算，
+再将结果写入checksum字段。接收时无需清零该字段，
+而是对包含校验和的完整报文重新计算。合法报文满足
+\[
+    \operatorname{Checksum}(\text{完整报文}) = 0.
+\]
+若结果不为0，则判定校验失败并拒绝解析。
+
+\subsubsection{连接管理模块（\texttt{connection.h/.cpp}）}
+
+UDP本身没有连接状态，所以我在\texttt{connection.cpp}中单独维护会话。它负责握手、参数检查、关闭连接和控制报文重传；相应的状态、参数和接口在\texttt{connection.h}中定义。控制报文也通过UDP发送到Router。
+
+Connection结构保存当前状态、收发角色、会话标识、固定窗口、
+文件元信息及控制报文统计。套接字资源仍由调用者管理，
+连接管理模块不直接关闭套接字或清理Winsock环境。
+
+\paragraph{连接建立与参数确认}
+
+连接建立采用三次握手，交互过程如下：
+
+\begin{verbatim}
+Sender                         Receiver
+  | -------- SYN ------------> |
+  | <------- SYN|ACK --------- |
+  | -------- ACK ------------> |
+  |                            |
+  |        ESTABLISHED         |
+\end{verbatim}
+
+发送端通过\texttt{connect\_sender}主动建立连接，首先生成
+非零会话标识session\_id，构造SYN报文并进入SYN\_SENT状态。
+SYN首部携带固定窗口大小，载荷携带文件长度和数据块大小。
+接收端通过\texttt{accept\_receiver}进入LISTEN状态，等待
+Router转发的SYN报文。
+
+接收端收到合法SYN后，检查发送端窗口大小和数据块大小是否
+与本端配置一致。参数一致时，保存会话信息，返回携带相同参数的
+SYN与ACK组合报文，并进入SYN\_RECEIVED状态；参数不一致时，
+发送RST并报告连接建立失败，避免双方使用不同窗口或分块规则。
+
+发送端收到响应后核对会话、窗口和文件元信息，随后发送第三次
+握手ACK，进入ESTABLISHED状态。接收端收到该ACK后也进入
+ESTABLISHED状态。握手ACK的ack字段为0。
+
+本协议的数据块序号固定从0开始，连接控制报文不占用数据序号。
+因此，握手阶段确认的是会话与传输参数，未采用TCP式随机初始
+序列号协商。不同连接通过非零会话标识进行区分。
+
+\paragraph{重复报文与第三次握手ACK丢失处理}
+
+为处理控制报文丢失，接收端在SYN\_RECEIVED状态下对重复SYN
+重新发送SYN与ACK组合报文，不重新初始化连接。发送端在后续
+收包过程中收到重复SYN与ACK组合报文时，重新发送握手ACK。
+
+第三次握手ACK丢失后，发送端可能已经开始发DATA。接收端收到本会话的合法DATA，就可以判断发送端已经收到SYN-ACK，从而完成握手。这个DATA会保存在pending\_packet中，交给后续接收函数处理，不能因为它在握手阶段到达就把它丢掉。
+
+对于空文件，接收端也允许通过本会话的FIN隐式完成握手。
+该FIN同样被保留，随后交由关闭流程处理。核心逻辑如下：
+
+\begin{verbatim}
+while state == SYN_RECEIVED:
+    packet = receive_valid_session_packet()
+
+    if packet is handshake ACK:
+        state = ESTABLISHED
+        return connection
+
+    if packet is valid DATA
+       or packet is FIN for an empty file:
+        pending_packet = packet
+        state = ESTABLISHED
+        return connection
+
+    if packet is duplicate SYN:
+        check metadata consistency
+        retransmit SYN|ACK
+\end{verbatim}
+
+后续可靠传输模块通过\texttt{receive\_connection\_packet}
+接收报文。该接口优先交付保留报文，并处理重复握手响应，
+避免上层只关注DATA和ACK而遗漏连接恢复逻辑。
+
+\paragraph{连接关闭与确认号区分}
+
+正常关闭前，发送端必须确认全部数据已经得到确认，接收端必须
+确认文件已经完整接收并完成写入。关闭接口分别通过
+all\_data\_confirmed和file\_complete参数接收上层完成状态。
+若条件不满足，则拒绝正常关闭，发送RST并进入FAILED状态。
+
+连接关闭采用四次控制交互：
+
+\begin{verbatim}
+Sender                         Receiver
+  | -------- FIN ------------> |
+  | <------- ACK ------------ |
+  | <------- FIN ------------ |
+  | -------- ACK ------------> |
+  |                            |
+  |       TIME_WAIT            | CLOSED
+  |       ...                  |
+  |       CLOSED               |
+\end{verbatim}
+
+发送端发送FIN后进入FIN\_WAIT\_1状态，收到关闭ACK后进入
+FIN\_WAIT\_2状态，继续等待接收端FIN。接收端收到发送端FIN后，
+进入CLOSE\_WAIT状态，先返回ACK，再发送自身FIN并进入
+LAST\_ACK状态。发送端收到接收端FIN后返回最终ACK，
+进入TIME\_WAIT状态；接收端收到最终ACK后进入CLOSED状态。
+
+如果接收端FIN先于对应关闭ACK到达，发送端仍可处理该FIN。
+由于接收端仅在接受发送端FIN后才发送自身FIN，因此该FIN也能
+证明发送端的关闭请求已被接受，无需因ACK乱序而停止关闭流程。
+
+为避免旧握手ACK或数据ACK被误认为关闭确认，关闭ACK使用
+专用确认值
+\[
+    \texttt{kCloseAck} = 2^{32}-1.
+\]
+本协议限制单次文件最多包含$2^{32}-1$个数据块，数据块从0编号，
+最大有效序号为$2^{32}-2$，因此该值不会与合法数据确认号冲突。
+握手ACK使用0，关闭ACK使用kCloseAck，两者通过连接状态和
+确认号共同区分。
+
+\paragraph{TIME\_WAIT与最终ACK丢失恢复}
+
+最后一个ACK也可能丢失，所以发送端发完它后还会等待一段TIME\_WAIT。如果接收端没有收到ACK，就会重传FIN；发送端在这段时间内仍能收到FIN并补发ACK。
+
+当前实现的等待时间为
+\[
+    T_{\mathrm{TIME\_WAIT}}
+    = (K+1)\,T_{\mathrm{RTO}},
+\]
+其中，$K$为最大重传次数，$T_{\mathrm{RTO}}$为控制报文重传间隔。
+该设置用于覆盖对端FIN的重试周期。当前未协商双方重传计时参数，
+因此测试时两端采用相同的RTO和最大重传次数。
+
+例如，当RTO为800\,ms、最大重传次数为5时，
+TIME\_WAIT为4800\,ms。等待结束后，发送端进入CLOSED状态。
+
+\paragraph{超时重传与异常退出}
+
+SYN、SYN与ACK组合报文以及需要等待确认的FIN均设置重传计时。
+首次发送之外最多允许重传$K$次。达到重传期限仍未获得有效响应时，
+重新发送对应控制报文，并输出重传日志；重传次数达到上限后，
+将连接置为FAILED并抛出ConnectionError。
+
+其基本逻辑如下：
+
+\begin{verbatim}
+send(control_packet)
+retries = 0
+next_retry = now + RTO
+
+while expected response has not arrived:
+    receive until next_retry or idle_deadline
+
+    if valid expected response arrives:
+        advance connection state
+        break
+
+    if idle_deadline is reached:
+        fail connection
+
+    if next_retry is reached:
+        if retries >= max_retries:
+            fail connection
+
+        retransmit(control_packet)
+        retries = retries + 1
+        next_retry = now + RTO
+\end{verbatim}
+
+除重传上限外，程序还使用无进展超时限制等待时间，防止对端退出
+后无限等待。超大报文、校验失败报文、非Router来源报文及其他
+会话报文被丢弃，且不会因这些输入重新开始完整等待周期。
+收到当前会话的RST则立即进入FAILED状态并报告异常。
+
+异常由上层启动流程捕获，关闭套接字并清理网络资源，
+不将异常终止报告为正常完成。状态变化、控制报文收发、
+重传和丢弃原因均通过日志输出，便于现场演示与问题定位。
+
+\subsubsection{发送端可靠传输模块（\texttt{sender.h/.cpp}）}
+
+发送端的主要循环在\texttt{sender.cpp}中：先发满窗口，再处理ACK，随后检查哪些包需要重传。\texttt{sender.h}声明发送接口和SenderError；SenderStats定义在\texttt{stats.h}中，用来保存发送次数、耗时等结果。
+
+核心接口\texttt{send\_file}要求传入处于ESTABLISHED状态的
+发送端连接。函数仅在全部数据包均得到确认后正常返回，
+随后由上层调用连接关闭接口。函数本身不关闭套接字。
+
+\paragraph{发送窗口与缓存结构}
+
+程序使用base表示发送窗口起点，使用next\_seq表示下一个尚未
+首次发送的数据包序号，对应滑动窗口算法中的nextseqnum。
+窗口大小为固定值$W$，允许发送的序号范围为
+\[
+    [base,\ base+W).
+\]
+设文件数据块总数为$N$，则新包发送条件为
+\[
+    next\_seq < N
+    \quad \text{且} \quad
+    next\_seq < base+W.
+\]
+
+我用\texttt{std::deque<OutstandingPacket>}保存已经发送、还没有移出窗口的包。队首对应base，后面的条目按序号排列。即使后面的包已经确认，只要前面还有缺口，它也要留在队列中。每个条目保存的内容见下表。
+
+\begin{table}[htbp]
+    \centering
+    \caption{发送窗口条目结构}
+    \label{tab:sender_window_entry}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{p{0.25\linewidth} p{0.60\linewidth}}
+        \hline
+        \textbf{成员} & \textbf{作用} \\
+        \hline
+        seq & 数据包序号。 \\
+        payload\_bytes & 本包实际携带的文件字节数。 \\
+        wire & 已编码的完整报文，用于首次发送及重传。 \\
+        acknowledged & 本包是否已经得到有效确认。 \\
+        last\_sent & 最近一次成功发送后的单调时钟时间戳。 \\
+        retries & 本包已经执行的超时重传次数。 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+base和next\_seq使用64位整数进行边界计算，避免计算
+$base+W$时发生32位溢出；写入协议首部时再转换为32位序号。
+结合协议模块对数据块总数的限制，单次传输不发生序号回绕。
+
+发送端按需读取文件，缓存条目数量不超过$W$，不将整个文件
+一次性载入内存。缓存规模随窗口和数据块大小变化，
+主要数据空间复杂度为$O(WL)$，其中$L$为数据块大小。
+
+\paragraph{流水线发送与文件分块}
+
+每轮循环先检查窗口有没有空位。如果还有文件数据，就连续读取并发送，直到窗口填满或文件读完，再开始等ACK。这样可以同时让多个包在传输途中，而不是发一个就停下来等一个。
+
+文件以二进制方式读取。对于序号为$i$的数据块，
+其起始偏移为$iL$，实际读取长度为
+\[
+    l_i = \min(L,\ F-iL),
+\]
+其中$F$为文件总字节数。该规则保证最后一个不足标准块长的
+数据包只包含有效文件字节。空文件的数据包总数为0，
+不发送DATA报文。
+
+每个数据包携带当前会话标识、数据块序号和固定窗口大小，
+通过协议模块编码后缓存，再经UDP模块发送至Router。
+首次发送成功后记录时间戳，并递增next\_seq。
+
+\paragraph{逐包选择确认与窗口滑动}
+
+发送端通过\texttt{receive\_connection\_packet}接收报文，
+由连接层完成来源、会话、校验和及窗口字段等基础检查，
+并处理重复握手控制报文。发送层进一步检查报文是否为数据ACK，
+确认号是否位于已发送范围
+\[
+    base \leq ack < next\_seq,
+\]
+同时排除关闭连接专用确认号kCloseAck。
+
+由于缓存按连续序号排列，有效确认号$i$对应的条目下标为
+$i-base$。首次收到ACK$(i)$时，仅将该条目标记为已确认，
+并更新唯一确认包数和有效字节数。重复确认不会重复统计，
+也不会刷新无进展计时。
+
+这里的ACK$(i)$只确认第$i$个包，不确认它前面的所有包。标记后，程序检查队首：队首已确认就移除并让base加1，继续检查下一项；遇到未确认的包就停。因此，窗口不需要等整窗确认后才滑动，也不是定时滑动。
+
+例如，$W=4$且$base=0$时，窗口范围为$[0,4)$。
+先收到ACK$(2)$和ACK$(3)$，只能标记对应条目，不能发送第4号包。
+收到ACK$(0)$后，窗口推进至$[1,5)$，允许发送第4号包。
+若随后收到ACK$(1)$，由于第2、3号包已经确认，
+窗口起点可连续推进至4。
+
+\paragraph{逐包计时与选择重传}
+
+每个未确认包都保存自己的last\_sent。程序使用\texttt{std::chrono::steady\_clock}计算时间差，但没有给每个包创建线程或系统定时器，而是在同一个循环中检查。等待ACK之前，先找出最近将要超时的包：
+
+接收返回后，重新遍历窗口。若某条目尚未确认，且满足
+\[
+    t_{\mathrm{now}}-t_i \geq T_{\mathrm{RTO}},
+\]
+则只重传该条目，更新其最近发送时间并增加重传次数。
+已经确认的条目不参与重传，因此不会因窗口中的一个缺口而
+重新发送整个窗口。
+
+发送端核心流程可概括为：
+
+\begin{verbatim}
+base = 0
+next_seq = 0
+outstanding = empty deque
+
+while base < total_packets:
+    check no-progress timeout
+
+    while next_seq < total_packets
+          and next_seq < base + W:
+        payload = read_next_file_block()
+        entry = encode_and_cache(next_seq, payload)
+        send(entry)
+        entry.last_sent = now
+        next_seq += 1
+
+    deadline = earliest unacknowledged packet timeout
+    deadline = min(deadline, no_progress_deadline)
+    packet = receive_connection_packet(until deadline)
+
+    if packet is a valid DATA ACK:
+        entry = outstanding[packet.ack - base]
+
+        if entry is not acknowledged:
+            mark entry as acknowledged
+            update unique acknowledged bytes
+            refresh progress time
+
+            while deque front is acknowledged:
+                remove deque front
+                base += 1
+
+    for entry in outstanding:
+        if entry is unacknowledged and timed out:
+            if entry.retries >= max_retries:
+                abort transfer
+            retransmit entry
+            entry.retries += 1
+            entry.last_sent = now
+\end{verbatim}
+
+\paragraph{异常处理与性能统计}
+
+每个数据包均受最大重传次数限制，该次数不包含首次发送。
+达到上限后终止传输，避免永久等待。同时，无进展超时只由
+新的有效确认刷新，重复或无效ACK不能使程序无限运行。
+
+文件读取失败、文件长度变化、对端提前发送FIN或收到RST等情况
+均通过异常路径处理。发送失败不会进入正常完成流程，
+必要时通过连接模块发送RST通知对端。源文件长度在发送前后
+进行检查，读取过程中也检查实际读取字节数。
+
+日志输出包括首次发送、逐包确认、重传、重复确认和窗口边界变化。
+SenderStats记录唯一确认字节数、数据发送次数、重传次数、
+窗口缓存峰值和数据阶段耗时。平均有效吞吐率计算为
+\[
+    G = \frac{8B_{\mathrm{ack}}}
+             {T_{\mathrm{data}}\times 10^6}
+    \quad \mathrm{Mbps},
+\]
+其中$B_{\mathrm{ack}}$为唯一确认的文件字节数，
+$T_{\mathrm{data}}$不包含建连、关闭及TIME\_WAIT时间。
+
+RTT只对从未重传的数据包采样，避免无法判断ACK对应哪次发送。
+全部数据确认后先输出数据阶段统计，只有随后连接也正常关闭，
+主程序才输出完整发送流程结束信息。
+
+\subsubsection{接收端可靠传输模块（\texttt{receiver.h/.cpp}）}
+
+接收端在\texttt{receiver.cpp}中处理DATA、缓存乱序包、回复ACK，并把连续的数据写入文件。\texttt{receiver.h}声明接口和ReceiverError，ReceiverStats则定义在\texttt{stats.h}中。
+
+核心接口\texttt{receive\_file}要求传入处于ESTABLISHED状态的
+接收端连接，从连接对象中获取固定窗口大小、文件长度和
+数据块大小。发送窗口与接收窗口使用相同的固定大小$W$。
+
+\paragraph{接收窗口与状态表示}
+
+实现中使用64位变量base表示接收窗口起点，对应理论上的
+rcv\_base，即下一个需要按序写入的数据块序号。
+接收窗口范围为
+\[
+    [base,\ base+W).
+\]
+
+乱序缓存使用以下结构：
+
+\begin{verbatim}
+std::deque<
+    std::optional<std::vector<std::uint8_t>>
+> slots(c.window);
+
+std::uint64_t base = 0;
+std::uint64_t buffered = 0;
+\end{verbatim}
+
+slots中始终保留$W$个槽位，下标$j$对应序号$base+j$。我用optional是否有值表示这个包是否收到：空槽表示未收到，有值就保存对应的数据。这样接收状态和缓存放在一起，不需要再维护一份位图。
+
+buffered记录当前实际缓存的数据块数量，缓存峰值不超过$W$。
+窗口边界使用64位整数计算，避免$base+W$发生32位溢出；
+网络报文中的序号仍使用32位字段。
+
+\paragraph{报文校验与数据合法性检查}
+
+接收端通过\texttt{receive\_connection\_packet}取得报文。
+该接口调用协议解码函数检查长度、协议标识、版本、保留字段和
+校验和，并过滤非Router来源、其他会话及窗口参数不匹配的报文。
+校验失败的报文在进入文件接收逻辑前即被丢弃，
+接收端不会为其发送成功ACK。
+
+对通过基础检查的DATA报文，接收模块进一步检查数据块序号
+和载荷长度。设文件长度为$F$、标准数据块长度为$L$、
+数据块总数为$N$，则序号$i$必须满足
+\[
+    0 \leq i < N.
+\]
+该块应有的载荷长度为
+\[
+    l_i=\min(L,\ F-iL).
+\]
+只有实际载荷长度等于$l_i$时才继续处理，
+从而同时检查普通数据块和最后一个不足标准长度的数据块。
+序号超出文件范围或长度不符的报文被丢弃，不返回成功确认。
+
+\paragraph{窗口范围判定与逐包选择确认}
+
+通过文件范围和长度检查后，接收端根据序号$i$进行分类处理：
+
+\begin{enumerate}
+    \item 对于$i<base$的历史重复包，对应数据已经按序写入。
+    程序不重复写入或缓存，但再次发送ACK$(i)$，
+    使发送端能够从此前确认丢失中恢复。
+
+    \item 对于$i\geq base+W$的窗口右侧报文，
+    程序不缓存，也不返回成功ACK，等待后续重传。
+
+    \item 对于窗口内的新包，将载荷移入对应槽位，
+    更新唯一接收包数、有效字节数和缓存计数，
+    然后发送ACK$(i)$。
+
+    \item 对于窗口内已缓存的重复包，不重复统计和缓存，
+    但重新发送ACK$(i)$。若相同序号的重复包与缓存载荷不同，
+    则视为协议冲突，进入异常处理。
+\end{enumerate}
+
+窗口内序号$i$对应的槽位下标为$i-base$。
+核心代码如下：
+
+\begin{verbatim}
+auto& slot = slots[seq - base];
+
+if (slot) {
+    if (*slot != packet->payload)
+        throw ReceiverError("conflicting duplicate DATA payload");
+    ++stats.duplicate_packets;
+} else {
+    slot = std::move(packet->payload);
+    ++stats.unique_packets;
+    stats.unique_bytes += expected;
+    ++buffered;
+    last_progress = Clock::now();
+}
+
+acknowledge(socket, router, c, options,
+            packet->header.seq, stats);
+\end{verbatim}
+
+ACK由\texttt{acknowledge}构造，类型为ACK，携带当前会话标识、
+固定窗口大小，并将ack字段设置为被确认的数据包序号。
+所有ACK均发送至配置的Router端点。
+
+这里回复ACK时，数据可能还在缓存中。例如第2号包先到，接收端可以马上回复ACK$(2)$，但要等第0、1号包处理完，才能把它写入文件。因此，收到ACK不等于前面的数据都已经写入。
+
+\paragraph{按序交付与窗口滑动}
+
+每次处理窗口内报文后，接收端从窗口起点检查连续就绪的数据块。
+只要队首槽位有值，就将其写入输出流，移除队首，
+在队尾添加空槽，并推进base。关键代码如下：
+
+\begin{verbatim}
+const auto old_base = base;
+
+while (slots.front()) {
+    const auto length = slots.front()->size();
+
+    file.write(*slots.front());
+    stats.written_bytes += length;
+
+    slots.pop_front();
+    slots.emplace_back(std::nullopt);
+
+    ++base;
+    --buffered;
+}
+\end{verbatim}
+
+每写入一个队首分组，就从左边移除一个槽位，再在右边补一个空槽，窗口大小仍然是$W$。如果新的队首还没有数据，循环就停下，后面的乱序包继续缓存。
+
+例如，窗口为$[0,4)$时，先收到第1、2号包，
+可分别缓存并确认，但base仍为0。
+第0号包到达后，第0、1、2号包可连续写入，
+窗口起点一次推进至3。
+程序通过RX\_WINDOW日志输出滑动前后的边界；
+若缺口尚未补齐，则记录窗口保持不变。
+
+\paragraph{二进制文件写入与完成判定}
+
+文件操作交给\texttt{file\_io.h/.cpp}中的FileWriter完成。Windows下通过带\texttt{\_O\_CREAT}、\texttt{\_O\_EXCL}和\texttt{\_O\_BINARY}标志的\texttt{\_wopen}创建新文件，再转换为二进制流。文件如果已经存在就报错，这样即使参数检查后出现同名文件，也不会把它覆盖。
+
+按序数据通过\texttt{fwrite}写入，并检查实际写入长度。
+当base达到$N$时，进一步要求唯一接收包数等于$N$、
+累计写入字节数等于$F$，再检查\texttt{fflush}及
+\texttt{fclose}结果。全部成功后才设置file\_complete。
+空文件不接收DATA，创建并关闭零字节输出文件后即可进入
+等待FIN阶段。
+
+文件写入失败时不报告成功；已创建的部分文件保留供检查，
+后续重试需使用新的输出文件名或处理旧文件。
+
+\paragraph{最终数据确认与关闭流程衔接}
+
+文件写完后，接收函数还不能马上退出。最后一个DATA的ACK如果丢失，发送端仍会重传这个包；接收端需要继续回复ACK，让发送端确认完成后再发FIN。否则文件虽然已经保存，发送端却可能一直等不到最后的确认。
+
+因此，只有收到FIN且file\_complete为真时，
+接收函数才保存该FIN并返回：
+
+\begin{verbatim}
+if (packet->header.flags == kFlagFin) {
+    if (!stats.file_complete)
+        throw ReceiverError("FIN arrived before file completion");
+
+    c.pending_packet = std::move(*packet);
+    return stats;
+}
+\end{verbatim}
+
+上层随后调用\texttt{close\_receiver}，
+由连接模块优先取出pending\_packet中的FIN，
+继续完成关闭确认和四次关闭流程。
+若文件完整前收到FIN，则异常终止，不能将部分文件视为成功。
+
+连接建立阶段因第三次握手ACK丢失而保留的首个DATA，
+也通过同一接收接口优先交付，随后执行正常的窗口处理，
+避免握手与数据接收衔接时丢失首包。
+
+\paragraph{超时处理与统计}
+
+接收端使用单调时钟维护无进展期限。
+首次收到新的有效数据时更新进展时间，
+重复包、非法包和无关控制报文不会刷新该期限；
+文件完成时重新开始等待FIN的计时。
+普通接收等待结束后可继续循环，
+达到无进展期限才报告失败。
+
+日志包含DATA\_BUFFER、DATA\_ACK\_SEND、
+DATA\_DUPLICATE、DATA\_DROP、FILE\_WRITE和RX\_WINDOW，
+用于观察缓存、确认、去重及窗口前移。
+ReceiverStats分别统计唯一数据、重复包、窗口外报文、
+非法数据、ACK发送次数及缓存峰值，避免重传造成重复计数。
+
+数据阶段耗时统计至文件刷新关闭完成，
+不包含后续等待FIN及连接关闭时间。
+有效吞吐率使用实际写入的文件字节数计算。
+主程序仅在文件完成且连接正常关闭后，
+输出RECEIVE\_COMPLETE作为整体接收成功标志。
+
+\subsubsection{文件读写模块（\texttt{file\_io.h/.cpp}）}
+
+我把文件操作集中到\texttt{file\_io.h/.cpp}中。配置模块先读取文件元信息，发送端通过FileReader逐块读取，接收端通过FileWriter按顺序写入。这样收发循环主要处理窗口和报文，不必同时处理具体的文件接口。
+
+该模块不处理报文序号、乱序缓存、去重或重传，
+这些职责分别由协议模块和可靠传输模块承担。
+
+\paragraph{文件信息检查}
+
+发送前，\texttt{input\_file\_metadata}检查输入路径是否对应
+已存在的普通文件，并尝试以二进制模式打开，验证可读性。
+随后获取64位文件长度，结合配置的数据块大小生成FileMetadata，
+供连接建立阶段发送。
+
+模块同时检查数据块大小和数据块总数是否合法，
+避免使用零长度数据块，或生成超出单次会话序号范围的文件分块。
+接收端通过\texttt{validate\_output\_path}检查输出文件名和
+父目录，但此阶段不创建文件。
+
+\paragraph{发送端二进制分块读取}
+
+发送端用\texttt{std::ifstream}和\texttt{std::ios::binary}打开文件，按原始字节读取，避免文本模式改变换行等内容。打开时还会再次检查文件大小是否与握手元信息一致，防止配置检查后文件长度发生变化。
+
+本文以MSS表示单个DATA报文配置的文件载荷上限，
+对应元信息中的payload\_bytes。设文件总长度为$F$，
+已读取字节数为$R$，则下一次读取长度为
+\[
+    l=\min(MSS,\ F-R).
+\]
+因此，普通数据块长度为MSS，最后一个数据块只读取剩余有效字节，
+不填充额外零字节。核心逻辑如下：
+
+\begin{verbatim}
+length = min(expected.payload_bytes,
+             expected.file_bytes - bytes_read)
+
+if length == 0:
+    return empty block
+
+allocate a block of length bytes
+read exactly length bytes in binary mode
+
+if actual read count != length or stream is bad:
+    throw FileIoError
+
+bytes_read += length
+return block
+\end{verbatim}
+
+例如，文件长度为2500字节、MSS为1200字节时，
+依次读取1200、1200和100字节。空文件第一次读取即返回空数组，
+不生成空DATA报文。
+
+读取采用流式方式，每次只产生一个数据块；
+发送端窗口负责缓存重传所需的报文，
+文件模块不将整个文件一次性读入内存。
+
+\paragraph{输入完成检查}
+
+发送端完成数据确认后调用FileReader的\texttt{finish}。
+该操作要求累计读取字节数等于声明文件长度，
+检查当前位置是否确实到达文件末尾，并再次比较实际文件长度。
+若存在未读取内容、读取错误或长度变化，则报告异常。
+
+检查通过后关闭输入流，只有关闭成功才设置finished状态。
+这能够发现文件增长、截断和提前结束读取等问题；
+长度检查不用于识别同长度的并发内容修改。
+
+\paragraph{接收端按序写入}
+
+接收端滑动窗口先完成乱序重组，只有从窗口起点开始连续就绪的
+数据块，才依次交给FileWriter的\texttt{write}。
+FileWriter按调用顺序向当前文件位置连续写入，
+不自行判断序号或删除重复数据。
+
+Windows实现使用带有
+\texttt{\_O\_CREAT}、\texttt{\_O\_EXCL}和
+\texttt{\_O\_BINARY}标志的\texttt{\_wopen}创建输出文件，
+再通过\texttt{\_fdopen}转换为二进制文件流。
+独占创建保证已有文件不会被截断或覆盖，
+即使同名文件在参数检查后才出现，也会拒绝创建。
+
+写入前检查本次数据是否超过剩余声明长度，
+随后调用\texttt{fwrite}并检查实际写入数量。
+其关键流程为：
+
+\begin{verbatim}
+write(data):
+    require output stream is open
+
+    if data.size() > expected_bytes - bytes_written:
+        throw FileIoError
+
+    written = fwrite(data)
+    bytes_written += written
+
+    if written != data.size():
+        throw FileIoError
+\end{verbatim}
+
+空数据数组不改变文件内容和计数。
+超长写入在修改文件前被拒绝，
+短写或其他写入错误则进入异常处理流程。
+
+\paragraph{文件完成与连接结束检查}
+
+文件完成采用分层检查。
+接收窗口首先要求全部数据块均已按序交付，
+唯一接收包数等于元信息计算的数据块总数，
+累计交付字节数等于文件长度。
+FileWriter的\texttt{finish}再独立要求
+\[
+    B_{\mathrm{written}}=F,
+\]
+随后检查\texttt{fflush}和\texttt{fclose}的返回结果。
+仅当长度、刷新和关闭均成功时，文件模块才标记finished，
+接收模块才设置file\_complete。
+
+文件写满后，接收端仍继续确认重复DATA，
+但不会再次写入，以恢复最后一个数据ACK丢失的情况。
+只有在文件完成后收到FIN，才交由连接管理模块执行关闭流程；
+文件尚未完整时收到FIN不能报告成功。
+主程序在连接正常关闭后输出整体接收完成信息。
+
+空文件期望长度为0，接收端创建并关闭零字节文件后，
+即可进入等待FIN阶段。
+
+\paragraph{资源与异常处理}
+
+输入流对象结束时会自动释放资源，FileWriter析构时也会关闭尚未关闭的文件。不过，关闭资源不代表传输成功，所以正常结束仍要显式调用\texttt{finish}，检查字节数和刷新、关闭操作的结果。
+
+文件创建、读取、写入或完成检查失败时，
+通过FileIoError向上层传播异常，
+由收发模块按连接状态执行异常终止。
+新建的部分输出文件保留供检查，不作为成功文件；
+再次接收需使用新的输出文件名或处理旧文件。
+
+上述字节计数和结束状态用于验证长度及流程完整性。
+实验验收时另通过SHA-256比较源文件与接收文件，
+检查内容是否一致，哈希计算不由当前文件模块执行。
+
+\subsubsection{日志与性能统计模块
+（\texttt{logger.h/.cpp}、\texttt{stats.h}）}
+
+为了在联调时看清程序运行过程，我把日志格式和统计计算放到了独立模块中。\texttt{logger.h/.cpp}负责输出时间、级别、收发角色和事件内容，\texttt{stats.h}保存计时器、RTT统计和收发结果。其他模块通过ConnectionOptions中的Logger指针写日志。
+
+\paragraph{日志格式与关键事件}
+
+每条日志采用统一格式：
+
+\begin{verbatim}
+[+elapsed_ms] [LEVEL] [ROLE] [EVENT] details
+\end{verbatim}
+
+其中，elapsed\_ms为Logger创建后经过的毫秒数，
+LEVEL表示日志级别，ROLE区分SEND和RECV，
+EVENT表示具体协议事件。相对时间使用单调时钟计算，
+不依赖系统日期时间。典型日志如下：
+
+\begin{verbatim}
+[+12.345ms] [DEBUG] [SEND] [DATA_SEND] seq=3 bytes=1200 retries=0
+[+15.678ms] [INFO] [SEND] [TX_WINDOW] [0,7) -> [1,8) next_seq=7
+[+800.123ms] [WARNING] [SEND] [DATA_RETRANS] seq=2 bytes=1200 retries=1
+\end{verbatim}
+
+主要记录以下事件：
+\begin{itemize}
+    \item 报文收发：记录SYN、ACK、FIN、DATA等类型，
+    以及会话标识、序号、确认号、窗口和载荷长度；
+    \item 差错与丢弃：记录校验和失败、非法长度、
+    其他会话及窗口范围不符等丢弃原因；
+    \item 窗口变化：使用TX\_WINDOW和RX\_WINDOW记录发送、
+    接收窗口的左右边界，区间统一采用左闭右开形式；
+    \item 超时重传：使用RETRANS和DATA\_RETRANS区分
+    连接控制报文与数据报文重传，并记录序号和重试次数；
+    \item 文件处理：记录乱序缓存、重复包、按序写入、
+    文件完成及整体传输完成状态。
+\end{itemize}
+
+默认info级别会显示窗口前移；需要查看窗口为什么停住时，可以用debug级别查看更细的记录。日志文件采用UTF-8追加保存，每次启动写入LOG\_START和run\_id，方便区分不同次运行。
+
+\paragraph{日志级别与输出目标}
+
+程序支持debug、info、warning和error四个级别。
+命令行参数\texttt{--log-level}控制终端输出阈值：
+默认info保留启动配置、状态变化、窗口前移、重传和结果摘要；
+debug额外显示逐包收发、ACK、缓存及文件写入细节；
+warning和error用于减少正常过程输出。
+
+可选参数\texttt{--log-file}指定日志文件。
+文件保存全部级别，即使终端采用info，
+仍可在文件中查看完整的debug记录。
+发送端和接收端分别使用独立日志文件。
+
+Logger使用互斥锁保护单条日志的格式化和输出，
+避免同一Logger被多个线程调用时发生行内容交错。
+终端输出及时刷新，文件允许缓冲，并在警告、错误及正常结束时
+刷新，减少逐包日志带来的文件操作开销。
+若运行中日志文件写入失败，程序明确提示并停用文件输出，
+不将日志故障直接等同于数据传输失败。
+
+\paragraph{数据阶段计时}
+
+性能计时统一使用
+\texttt{std::chrono::steady\_clock}。
+Stopwatch记录起始时刻，通过时间差转换得到double类型的秒数，
+避免系统时间调整导致耗时跳变。
+
+发送端从数据窗口初始化阶段开始计时，
+至全部DATA得到确认并完成输入文件检查为止。
+接收端从接收窗口初始化阶段开始计时，
+至全部数据按序写入、文件刷新关闭完成为止。
+因此，当前输出的data\_seconds是数据阶段总耗时，
+不包含握手、后续等待FIN、连接关闭及TIME\_WAIT。
+
+计时方式可概括为：
+
+\begin{verbatim}
+timer = Stopwatch()
+
+perform DATA transmission or reception
+verify completion and file state
+
+data_seconds = timer.elapsed_seconds()
+\end{verbatim}
+
+由于收发两端的计时终点不同，我在性能对比中统一使用发送端SEND\_RESULT。这个时间还包含文件处理、日志和调度开销，所以各组测试保持相同日志设置，尽量减少额外因素的影响。
+
+\paragraph{平均有效吞吐率}
+
+发送端仅累计首次得到有效确认的数据字节，
+接收端使用实际按序写入的文件字节。
+重复ACK、重复DATA和重传产生的额外字节不重复计入有效数据量。
+
+设唯一有效文件字节数为$B$、数据阶段耗时为$T$，
+平均有效吞吐率为
+\[
+    G=\frac{8B}{T\times10^6}
+    \quad \mathrm{Mbps}.
+\]
+该指标不将自定义首部、UDP/IP首部及ACK计入有效文件数据量。
+
+\texttt{effective\_goodput\_mbps}统一执行上述计算。
+对于非正或无效耗时返回0，避免除零及无效数值输出。
+结果文本保留三位小数，统计结构内部仍使用double保存。
+
+\paragraph{发送次数与重传统计}
+
+SenderStats区分首次数据包数量、全部数据发送次数和超时重传次数。
+其中，data\_transmissions包含首次发送和重传，
+data\_retransmissions只统计数据包的超时重传。
+唯一确认包数不会因重复ACK而增加。
+
+当前程序直接输出transmissions和retransmissions。
+报告中可据此计算重传发送占比：
+\[
+    R_{\mathrm{retx}}
+    =\frac{N_{\mathrm{retx}}}{N_{\mathrm{tx}}}\times100\%,
+    \qquad N_{\mathrm{tx}}>0.
+\]
+该指标表示全部数据发送中重传所占比例，
+不直接等于Router配置的丢包率。
+若为空文件、没有发送DATA，则可记为不适用。
+
+连接管理阶段的控制报文另由CONTROL\_RESULT输出，
+不与DATA重传混合统计；
+接收端的数据ACK发送次数则在RECEIVE\_RESULT中单独记录。
+
+\paragraph{RTT采样}
+
+RttAccumulator维护RTT样本数量、平均值、最小值和最大值。
+对首次确认且从未重传的数据包，计算
+\[
+    RTT_i=t_{\mathrm{ack},i}-t_{\mathrm{send},i}.
+\]
+
+采用Karn规则排除重传包：
+同一序号多次发送后，无法明确ACK对应哪次发送，
+因此不使用该确认生成RTT样本。
+重复ACK也不重复采样。
+若没有有效样本，输出avg\_rtt\_ms=N/A。
+
+RTT表示报文发送至收到确认的往返时间，
+包含Router转发和对端处理等开销，
+不能直接作为单向网络时延。
+
+\paragraph{完成状态与验证}
+
+SEND\_RESULT和RECEIVE\_RESULT分别记录数据阶段统计；
+只有数据完成且连接正常关闭后，
+主程序才输出TRANSFER\_COMPLETE或RECEIVE\_COMPLETE。
+异常路径记录TRANSFER\_FAILED，避免将部分完成误认为整体成功。
+
+日志可以用来定位问题，但不能单靠“完成”提示判断文件内容正确。因此，后面的测试同时检查双方完成日志和文件SHA-256，并记录教师Router下的传输耗时、吞吐率及重传次数。
+
+\newcommand{\LabResultPair}[4]{%  
+\begin{figure}[htbp]    
+\centering    
+\includegraphics[width=\linewidth]{images/#1}\par    
+{\small (a) 发送端\par}\medskip    
+\includegraphics[width=\linewidth]{images/#2}\par    
+{\small (b) 接收端\par}    
+\caption{#3}    
+\label{#4}  
+\end{figure}%
+}
+\section{实验测试与结果分析}
+
+\subsection{测试环境与测试方法}
+
+测试时，我在Windows下打开两个PowerShell窗口，分别运行发送端和接收端，并用教师提供的Router设置丢包和时延。发送端、Router和接收端分别使用\texttt{127.0.0.1:9001}、\texttt{127.0.0.1:9000}和\texttt{127.0.0.1:9002}，所有报文都通过Router转发。
+
+每个完整DATA报文的文件载荷设为1200字节。
+T1至T7使用1000\,ms的RTO和10次最大重传次数；
+T8、T9使用3000\,ms的RTO和5次最大重传次数。
+各组无进展超时均为120000\,ms，双方采用相同的窗口、数据块和计时配置。
+终端日志级别统一为\texttt{info}，文件日志保存完整逐包记录。
+
+Router分别配置为零丢包零时延、10\%丢包零时延、
+零丢包50\,ms时延，以及10\%丢包50\,ms时延，
+如图~\ref{fig:test-router-settings}所示。
+需要说明，Router中的\texttt{Misscount=10}表示按固定包数周期丢包，
+并非对每个报文执行相互独立的随机丢弃。
+以下将该配置简称为10\%周期丢包。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/router_0_0.png}\par
+    {\small (a) 零丢包、零时延}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/router_10_0.png}\par
+    {\small (b) 10\%周期丢包、零时延}
+  \end{minipage}\par\medskip
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/router_0_50.png}\par
+    {\small (c) 零丢包、50\,ms配置时延}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/router_10_50.png}\par
+    {\small (d) 10\%周期丢包、50\,ms配置时延}
+  \end{minipage}
+  \caption{教师Router的四种测试配置}
+  \label{fig:test-router-settings}
+\end{figure}
+
+每组测试先启动接收端，再启动发送端。结束后，我检查双方是否正常完成，并用PowerShell比较源文件和接收文件的SHA-256。只有两项都符合预期，才把这组文件传输记为通过。窗口不一致测试的预期则是拒绝连接，而不是完成文件传输。
+
+\subsection{性能指标与测试结果汇总}
+
+性能比较统一采用发送端\texttt{SEND\_RESULT}中的数据阶段统计。
+该阶段从数据窗口初始化开始，至全部DATA得到确认并完成输入检查为止，
+不包含握手、连接关闭和TIME\_WAIT。
+设唯一确认的文件字节数为$B$，数据阶段耗时为$T$，平均有效吞吐率为
+\[
+  G=\frac{8B}{T\times10^6}\quad\mathrm{Mbps}.
+\]
+重传字节不重复计入$B$。数据重传次数与连接控制报文重传次数分别统计。
+
+全部九组文件测试的发送端结果见表~\ref{tab:test-results}，
+原始性能汇总截图见图~\ref{fig:test-performance}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{文件传输测试结果汇总}
+  \label{tab:test-results}
+  \begingroup
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+    \begin{tabular}{llrrrrrr}
+      \toprule
+      编号 & 文件 & $W$ & \shortstack{丢包配置\\(\%)} &
+      \shortstack{配置时延\\(ms)} & \shortstack{数据耗时\\(s)} &
+      \shortstack{有效吞吐率\\(Mbps)} & \shortstack{DATA\\重传次数} \\
+      \midrule
+      T1 & \texttt{1.jpg}          & 7  & 0  & 0  & 1.200   & 12.387 & 0   \\
+      T2 & \texttt{2.jpg}          & 7  & 0  & 0  & 3.338   & 14.138 & 0   \\
+      T3 & \texttt{3.jpg}          & 7  & 0  & 0  & 6.991   & 13.697 & 0   \\
+      T4 & \texttt{helloworld.txt} & 7  & 0  & 0  & 0.852   & 14.575 & 0   \\
+      T5 & \texttt{1.jpg}          & 1  & 10 & 0  & 184.212 & 0.081  & 172 \\
+      T6 & \texttt{1.jpg}          & 7  & 10 & 0  & 175.152 & 0.085  & 172 \\
+      T7 & \texttt{1.jpg}          & 16 & 10 & 0  & 87.512  & 0.170  & 171 \\
+      T8 & \texttt{1.jpg}          & 7  & 0  & 50 & 122.672 & 0.121  & 0   \\
+      T9 & \texttt{1.jpg}          & 7  & 10 & 50 & 533.755 & 0.028  & 172 \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \endgroup
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/perform.png}
+  \caption{从发送端日志提取的性能汇总}
+  \label{fig:test-performance}
+\end{figure}
+\FloatBarrier
+
+\subsection{给定文件传输与完整性验证}
+
+首先在不丢包、不增加时延的情况下传输了教师给出的四个文件，记为T1至T4。文件大小依次为1857353、5898505、11968994和1552320字节。这四组都没有DATA重传，测得的有效吞吐率在12.387至14.575\,Mbps之间。
+
+其中，最大的\texttt{3.jpg}被划分为9975个数据包，
+发送端在6.991\,s内完成数据阶段，随后双方正常关闭连接，
+如图~\ref{fig:test-large-file}所示。
+
+\LabResultPair{t3send.png}{t3receive.png}
+  {T3：最大给定文件的传输与正常关闭}
+  {fig:test-large-file}
+
+完成T1至T9后，我用PowerShell分别计算源文件和接收文件的SHA-256，再比较两个哈希值，结果全部为True，如图~\ref{fig:test-hashes}所示。各组日志也都有发送端\texttt{TRANSFER\_COMPLETE}和接收端\texttt{RECEIVE\_COMPLETE}，说明这九组文件内容比较通过，连接也正常关闭。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{images/hash.png}
+  \caption{T1至T9接收文件与源文件的SHA-256比较结果}
+  \label{fig:test-hashes}
+\end{figure}
+
+
+ \LabResultPair{t1send.png}{t1receive.png}{T1：第一张图片的基准传输}{fig:test-baseline-1}
+ \LabResultPair{t2send.png}{t2receive.png}{T2：第二张图片的基准传输}{fig:test-baseline-2}
+ \LabResultPair{t4send.png}{t4receive.png}{T4：文本文件的基准传输}{fig:test-baseline-text}
+\FloatBarrier
+
+\subsection{丢包恢复与窗口大小的影响}
+
+T5、T6、T7使用相同的\texttt{1.jpg}、1200字节载荷、
+1000\,ms RTO及10\%周期丢包配置，仅将收发窗口分别设为1、7和16。
+Router实际输出了\texttt{Miss a packet.}，
+如图~\ref{fig:test-router-drop}所示，确认测试过程中发生了丢包。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.60\linewidth]{images/missapacket.png}
+  \caption{Router实际丢弃报文的日志}
+  \label{fig:test-router-drop}
+\end{figure}
+
+窗口为1时，发送端遇到丢包必须等待对应数据包超时恢复，
+数据阶段耗时184.212\,s。
+窗口增至7后，耗时为175.152\,s，改善较小；
+窗口增至16后，耗时下降至87.512\,s。
+由于传输文件相同，窗口16相对窗口1的有效吞吐率提升约为
+\[
+  \frac{184.212}{87.512}\approx2.105,
+\]
+耗时减少约52.5\%。
+
+三组分别重传172、172和171次，次数几乎相同，但耗时差别比较明显。结合日志看，我认为主要原因是大窗口允许更多数据同时传输，使部分等待时间重叠，而不是减少了很多重传。窗口从1增加到7时改善不大，也说明吞吐率并不会随着窗口大小成比例增长。
+
+T6的日志能更直观地说明这一点：发送窗口到达$[3,10)$后，第3号包没有确认，虽然第4至9号包已经到达接收端，窗口仍不能前移。第3号包超时重传成功后，前面的缺口补齐，窗口就从$[3,10)$连续移动到$[10,17)$。图~\ref{fig:test-sr-process}中可以看到发送端重传和接收端缓存的对应过程。
+
+\LabResultPair{sendlog.png}{receivelog.png}
+  {T6：发送端选择重传与接收端乱序缓存}
+  {fig:test-sr-process}
+
+T7还出现了一次FIN超时重传。重传后双方仍正常关闭，如图~\ref{fig:test-fin-retry}所示。这次重传属于连接控制报文，记录在CONTROL\_RESULT中，没有算进表中的171次DATA重传。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/t7send.png}
+  \caption{T7：数据传输完成后FIN重传与连接正常关闭}
+  \label{fig:test-fin-retry}
+\end{figure}
+
+
+\LabResultPair{t5send.png}{t5receive.png}{T5：窗口1的丢包传输}{fig:test-window-1}
+\LabResultPair{t6send.png}{t6receive.png}{T6：窗口7的丢包传输}{fig:test-window-7}
+\LabResultPair{t7send.png}{t7receive.png}{T7：窗口16的丢包传输}{fig:test-window-16}
+\FloatBarrier
+
+\subsection{时延及丢包与时延组合测试}
+
+T8配置零丢包、50\,ms时延，数据阶段耗时122.672\,s，
+有效吞吐率为0.121\,Mbps，未发生DATA重传。
+相较基准测试，时延及转发过程中的处理、排队开销明显降低了有效吞吐率。
+此时发送端平均RTT为554.150\,ms，说明Router的50\,ms配置值
+不能直接当作实测RTT；RTT还包含转发、排队、确认及本地处理时间。
+
+T9同时配置10\%周期丢包与50\,ms时延，
+发生172次DATA重传，耗时533.755\,s，吞吐率为0.028\,Mbps。
+虽然传输时间进一步增加，最终文件哈希仍一致，双方也正常关闭，
+说明协议在本次组合测试条件下能够恢复数据丢失并完成传输。
+发送端结果见图~\ref{fig:test-delay-results}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/t8send.png}\par
+  {\small (a) T8：仅配置时延\par}\medskip
+  \includegraphics[width=\linewidth]{images/t9send.png}\par
+  {\small (b) T9：同时配置丢包和时延\par}
+  \caption{时延及组合条件下的发送端测试结果}
+  \label{fig:test-delay-results}
+\end{figure}
+
+比较这些结果时，还需要考虑RTO的差别。T8、T9用了3000\,ms，而T1至T7用了1000\,ms，所以T9比T6慢，不能全部归因于增加了50\,ms时延。T8和T9的RTO相同，两者更适合用来比较这一时延条件下增加丢包后的变化。
+
+\LabResultPair{t8send.png}{t8receive.png}{T8：时延条件下的双方结果}{fig:test-delay-pair}
+\LabResultPair{t9send.png}{t9receive.png}{T9：组合条件下的双方结果}{fig:test-mixed-pair}
+\FloatBarrier
+
+\subsection{边界与异常情况测试}
+
+\subsubsection{B1：空文件传输}
+
+B1使用普通文件传输模式传输0字节文件，未添加
+\texttt{--connection-test}。
+双方完成握手后不发送DATA，接收端创建并关闭0字节输出文件，
+随后完成连接关闭。日志中的有效字节数和数据包数均为0，
+吞吐率输出0而非无效数值；源文件和接收文件SHA-256一致，
+结果见图~\ref{fig:test-empty}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/b1receive.png}\par
+  {\small (a) 接收端完成0字节文件传输\par}\medskip
+  \includegraphics[width=\linewidth]{images/b1hash.png}\par
+  {\small (b) 空文件SHA-256比较为True\par}
+  \caption{B1：空文件边界测试}
+  \label{fig:test-empty}
+\end{figure}
+
+
+\LabResultPair{b1send.png}{b1receive.png}{B1：空文件双方运行结果}{fig:test-empty-pair}
+
+\subsubsection{B2：收发窗口不一致}
+
+B2故意将发送端窗口设为3、接收端窗口设为7，
+使用空会话连接测试模式检查参数不一致时的处理。
+接收端收到SYN后检测到窗口不匹配，进入FAILED状态并发送RST；
+发送端收到RST后也进入FAILED状态，未报告正常完成。
+双方错误信息见图~\ref{fig:test-window-mismatch}。
+
+\LabResultPair{b2send.png}{b2receive.png}
+  {B2：窗口不一致时拒绝连接}
+  {fig:test-window-mismatch}
+
+检查结果显示退出码为3，接收文件是否存在的结果为False，见图~\ref{fig:test-window-mismatch-result}。这组测试没有完成文件传输，但程序正确拒绝了不一致的窗口配置，符合测试预期。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{images/b2result.png}
+  \caption{B2：异常退出码及未生成接收文件的检查结果}
+  \label{fig:test-window-mismatch-result}
+\end{figure}
+\FloatBarrier
+
+\subsection{总结}
+
+本次实验完成了基于C++原生UDP Socket的可靠文件传输。程序能够建立和关闭连接，使用校验和检查报文，并通过固定大小窗口、逐包ACK和超时重传完成文件发送。文件内容单向传输，控制报文双向交互。
+
+在本次使用教师Router进行的九组测试中，给定文件都完成了传输，接收文件的SHA-256与源文件一致。日志中也能看到乱序缓存、缺失包重传和窗口继续前移的过程。空文件、窗口不一致和FIN重传的结果，则补充验证了对应的边界和异常处理。
+
+性能方面，在10\%周期丢包条件下，窗口从1增大到16后，耗时从184.212\,s降到87.512\,s，有效吞吐率约为原来的2.1倍。但窗口从1增大到7时改善较小，说明实际效果还受缺口位置、RTO和Router转发过程影响。加入时延和丢包后，文件仍能传对，但耗时明显增加。各组目前只有单次记录，这些结果能说明本次测试中的现象，还不能代替多次重复测试的平均结果。
+
+从这些测试中，我比较清楚地看到了可靠性和效率的区别：重传能帮助恢复丢包，但等待重传也会增加耗时。要解释性能差异，需要同时看窗口、确认和超时日志，不能只看最终的吞吐率数值。
+
+\section{心得体会}
+
+这次实验让我对课上讲的滑动窗口有了更具体的理解。以前看协议流程时，
+主要关注包有没有收到；写成程序后才发现，还要分别记录哪些包已经发送、
+哪些包得到确认、哪些数据已经写入文件。这几种状态不能混在一起，
+否则就容易重复写入数据，或者让窗口提前移动。
+
+我印象比较深的是窗口不需要等所有包都确认后才移动。
+例如窗口为$[0,4)$时，只要第0号包确认了，就可以移到$[1,5)$；
+如果第1、2号包之前也已经确认，还能继续向前移动。
+接收端同样如此，只是移动的条件变成了左端数据已经收到并按序写入。
+结合日志来看，这个过程比只看公式容易理解得多。
+
+连接结束的处理也让我认识到，文件写完并不代表双方都知道传输完成。
+最后一个DATA的ACK如果丢失，接收端仍要回应重传的DATA；
+最后一个关闭ACK如果丢失，发送端还要在TIME\_WAIT中回应重复FIN。
+这些情况说明，可靠传输不仅要考虑正常流程，还要考虑对方没有收到响应时会怎么做。
+
+测试中，窗口从1增大到16后传输速度明显提高，但从1增大到7的改善并不大。
+这让我意识到，不能只根据“窗口越大，速度越快”的直觉分析结果，
+还需要查看丢包位置、窗口是否被缺口阻塞，以及RTO设置。
+另外，终端显示传输完成后，我还比较了源文件和接收文件的SHA-256，
+确认文件内容没有发生变化。
+
+分模块编写和逐步联调对这次实验帮助很大。出现问题时，可以先看UDP是否收到了报文，
+再看协议检查、连接状态和窗口处理，而不必从所有代码里一起查找。
+后续如果继续改进，我希望尝试根据RTT调整RTO，并对同一组条件重复测试，
+进一步比较超时设置对传输时间的影响。
+
+\end{document}
