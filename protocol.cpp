@@ -102,7 +102,6 @@ std::uint16_t compute_checksum(const std::vector<std::uint8_t>& bytes) noexcept 
         std::uint32_t word = static_cast<std::uint32_t>(bytes[i]) << 8;
         if (i + 1 < bytes.size()) word |= bytes[i + 1];
         sum += word;
-        // 反码加法：高 16 位进位折回低 16 位，而不是直接丢弃进位。
         sum = (sum & 0xFFFFu) + (sum >> 16);
     }
     // 随后取反得到校验和。奇数尾字节的逻辑补零只参与计算，不实际发送。
@@ -144,9 +143,7 @@ std::uint64_t file_packet_count(const FileMetadata& metadata) {
     return metadata.file_bytes / metadata.payload_bytes +
            (metadata.file_bytes % metadata.payload_bytes != 0);
 }
-// 发送入口：Packet → 字节数组。校验逻辑字段后分配 24 字节全零首部。
-// 调用 put16/put32 按约定偏移编码，追加 payload，最后计算并填入 checksum。
-// 返回值可直接交给 udp_send；该函数本身不操作 Socket。
+// Packet → 字节数组。
 std::vector<std::uint8_t> encode_packet(const Packet& packet) {
     validate_packet(packet);
     //创建 24 个零字节，作为首部空间

@@ -61,8 +61,7 @@ void send(UdpSocket socket, const UdpEndpoint& router, Connection& c,
 // 始终使用原 deadline，不能因坏包或无关包到来而重新延长等待。
 std::optional<Packet> receive_raw(UdpSocket socket, const UdpEndpoint& router,
                                   const ConnectionOptions& options, Time deadline) {
-    // first 保证即使截止时间已到，也至少进行一次非阻塞接收尝试。
-    // 之后的无关包处理只在原截止时间内循环，避免无关输入拖延超时。
+ 
     bool first = true;
     while (first || Clock::now() < deadline) {
         first = false;
@@ -72,6 +71,7 @@ std::optional<Packet> receive_raw(UdpSocket socket, const UdpEndpoint& router,
             log(options, "[DROP] oversized datagram");
             continue;
         }
+        //检查配置
         if (result.source.ip != router.ip || result.source.port != router.port) {
             log(options, "[DROP] unexpected UDP source");
             continue;
@@ -124,8 +124,6 @@ struct RetryTimer {
 // 接收第二层：在 receive_raw 基础上匹配当前 session 和固定 window。
 std::optional<Packet> matching(UdpSocket socket, const UdpEndpoint& router, Connection& c,
                                const ConnectionOptions& o, Time deadline) {
-    // first 保证即使截止时间已到，也至少进行一次非阻塞接收尝试。
-    // 之后的无关包处理只在原截止时间内循环，避免无关输入拖延超时。
     bool first = true;
     while (first || Clock::now() < deadline) {
         first = false;

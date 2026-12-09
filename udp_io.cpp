@@ -203,9 +203,7 @@ void udp_send(UdpSocket socket, const UdpEndpoint& destination,
 
 
 
-// 带超时接收一个数据报：select 等可读 → 非阻塞 recvfrom 读取。
-// timeout_ms>0 限时等待，=0 立即轮询，<0 拒绝；返回状态区分接收、超时、超大报文。
-// 只负责原始字节及来源地址，不解协议首部、不验证 session，也不自动回复 ACK。
+
 UdpReceiveResult udp_receive(UdpSocket socket, int timeout_ms) {
     require_socket(socket);
     if (timeout_ms < 0) throw std::invalid_argument("UDP timeout must not be negative");
